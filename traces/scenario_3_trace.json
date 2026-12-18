@@ -1,0 +1,2343 @@
+{
+  "scenario_id": 3,
+  "scenario_name": "Kafka Partition Skew",
+  "incident": {
+    "incident_id": "INC-S3-202612181100",
+    "scenario_id": 3,
+    "title": "Anomaly on orders_raw.freshness_lag_sec (7 correlated signals)",
+    "start_ts": "2026-12-18T07:45:00Z",
+    "detected_at": "2026-12-18T11:00:00Z",
+    "severity": "critical",
+    "primary_component": "orders_raw",
+    "primary_metric": "freshness_lag_sec",
+    "affected_components": [
+      "orders_raw",
+      "stg_orders",
+      "fct_orders",
+      "mart_revenue_daily",
+      "orders_raw_p2"
+    ],
+    "signals": [
+      {
+        "signal_id": "SIG-003",
+        "metric": "freshness_lag_sec",
+        "component": "orders_raw",
+        "start_ts": "2026-12-18T07:45:00Z",
+        "peak_ts": "2026-12-18T11:00:00Z",
+        "severity": "critical",
+        "deviation": 175.83,
+        "baseline": 31.0014,
+        "current_value": 1344.2944,
+        "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+        "detection_method": "rolling_median_mad_ewma+SLA:freshness_lag_sec>600",
+        "description": "orders_raw.freshness_lag_sec deviated (+175.8\u03c3): baseline=31.001, recent=1344.294 [SLA:freshness_lag_sec>600]"
+      },
+      {
+        "signal_id": "SIG-007",
+        "metric": "freshness_lag_sec",
+        "component": "stg_orders",
+        "start_ts": "2026-12-18T07:45:00Z",
+        "peak_ts": "2026-12-18T11:00:00Z",
+        "severity": "critical",
+        "deviation": 167.42,
+        "baseline": 63.5334,
+        "current_value": 1312.0998,
+        "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+        "detection_method": "rolling_median_mad_ewma+SLA:freshness_lag_sec>600",
+        "description": "stg_orders.freshness_lag_sec deviated (+167.4\u03c3): baseline=63.533, recent=1312.100 [SLA:freshness_lag_sec>600]"
+      },
+      {
+        "signal_id": "SIG-001",
+        "metric": "freshness_lag_sec",
+        "component": "fct_orders",
+        "start_ts": "2026-12-18T07:45:00Z",
+        "peak_ts": "2026-12-18T11:00:00Z",
+        "severity": "critical",
+        "deviation": 158.3,
+        "baseline": 110.5741,
+        "current_value": 1293.2844,
+        "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+        "detection_method": "rolling_median_mad_ewma+SLA:freshness_lag_sec>600",
+        "description": "fct_orders.freshness_lag_sec deviated (+158.3\u03c3): baseline=110.574, recent=1293.284 [SLA:freshness_lag_sec>600]"
+      },
+      {
+        "signal_id": "SIG-002",
+        "metric": "freshness_lag_sec",
+        "component": "mart_revenue_daily",
+        "start_ts": "2026-12-18T07:45:00Z",
+        "peak_ts": "2026-12-18T11:00:00Z",
+        "severity": "critical",
+        "deviation": 153.85,
+        "baseline": 148.0702,
+        "current_value": 1303.7183,
+        "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+        "detection_method": "rolling_median_mad_ewma+SLA:freshness_lag_sec>600",
+        "description": "mart_revenue_daily.freshness_lag_sec deviated (+153.9\u03c3): baseline=148.070, recent=1303.718 [SLA:freshness_lag_sec>600]"
+      },
+      {
+        "signal_id": "SIG-004",
+        "metric": "kafka_consumer_lag",
+        "component": "orders_raw",
+        "start_ts": "2026-12-18T07:45:00Z",
+        "peak_ts": "2026-12-18T11:00:00Z",
+        "severity": "high",
+        "deviation": 3834.05,
+        "baseline": 64.1039,
+        "current_value": 42647.0951,
+        "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+        "detection_method": "rolling_median_mad_ewma",
+        "description": "orders_raw.kafka_consumer_lag deviated (+3834.0\u03c3): baseline=64.104, recent=42647.095"
+      },
+      {
+        "signal_id": "SIG-006",
+        "metric": "kafka_partition_lag",
+        "component": "orders_raw_p2",
+        "start_ts": "2026-12-18T07:45:00Z",
+        "peak_ts": "2026-12-18T11:00:00Z",
+        "severity": "high",
+        "deviation": 3833.65,
+        "baseline": 16.2564,
+        "current_value": 42599.4244,
+        "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+        "detection_method": "rolling_median_mad_ewma",
+        "description": "orders_raw_p2.kafka_partition_lag deviated (+3833.6\u03c3): baseline=16.256, recent=42599.424"
+      },
+      {
+        "signal_id": "SIG-005",
+        "metric": "kafka_partition_lag",
+        "component": "orders_raw",
+        "start_ts": "2026-12-18T07:45:00Z",
+        "peak_ts": "2026-12-18T11:00:00Z",
+        "severity": "high",
+        "deviation": 3833.44,
+        "baseline": 18.4927,
+        "current_value": 42599.4244,
+        "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+        "detection_method": "rolling_median_mad_ewma",
+        "description": "orders_raw.kafka_partition_lag deviated (+3833.4\u03c3): baseline=18.493, recent=42599.424"
+      }
+    ]
+  },
+  "hypothesis_board_evolution": [
+    {
+      "stage": "Initial Hypothesis Board (Pre-Tool Calls)",
+      "step": 0,
+      "evidence_id": null,
+      "updates": [
+        "Initialized >=3 competing hypotheses across data, code/config, schema, kafka, and infra categories."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        }
+      ]
+    },
+    {
+      "stage": "After Step 1: get_lineage -> E1",
+      "step": 1,
+      "evidence_id": "E1",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        }
+      ]
+    },
+    {
+      "stage": "After Step 2: list_changes -> E2",
+      "step": 2,
+      "evidence_id": "E2",
+      "updates": [
+        "H2 (code_deploy_config) gained disconfirming evidence E2"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        }
+      ]
+    },
+    {
+      "stage": "After Step 3: get_schema_history -> E3",
+      "step": 3,
+      "evidence_id": "E3",
+      "updates": [
+        "H1 (schema_drift) gained disconfirming evidence E3"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        }
+      ]
+    },
+    {
+      "stage": "After Step 4: get_job_runs -> E4",
+      "step": 4,
+      "evidence_id": "E4",
+      "updates": [
+        "H2 (code_deploy_config) gained disconfirming evidence E4"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        }
+      ]
+    },
+    {
+      "stage": "After Step 5: compare_to_baseline -> E5",
+      "step": 5,
+      "evidence_id": "E5",
+      "updates": [
+        "H5 (infra_resource) gained disconfirming evidence E5"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 6: compare_to_baseline -> E6",
+      "step": 6,
+      "evidence_id": "E6",
+      "updates": [
+        "H5 (infra_resource) gained disconfirming evidence E6"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 7: compare_to_baseline -> E7",
+      "step": 7,
+      "evidence_id": "E7",
+      "updates": [
+        "H5 (infra_resource) gained disconfirming evidence E7"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 8: run_select -> E8",
+      "step": 8,
+      "evidence_id": "E8",
+      "updates": [
+        "H3 (kafka_skew) gained supporting evidence E8"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": []
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 9: compare_to_baseline -> E9",
+      "step": 9,
+      "evidence_id": "E9",
+      "updates": [
+        "H4 (upstream_data) gained disconfirming evidence E9"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 10: compare_to_baseline -> E10",
+      "step": 10,
+      "evidence_id": "E10",
+      "updates": [
+        "H1 (schema_drift) gained disconfirming evidence E10"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 11: compare_to_baseline -> E11",
+      "step": 11,
+      "evidence_id": "E11",
+      "updates": [
+        "H2 (code_deploy_config) gained disconfirming evidence E11"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 12: compare_to_baseline -> E12",
+      "step": 12,
+      "evidence_id": "E12",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 13: compare_to_baseline -> E13",
+      "step": 13,
+      "evidence_id": "E13",
+      "updates": [
+        "H3 (kafka_skew) gained supporting evidence E13"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 14: search_logs -> E14",
+      "step": 14,
+      "evidence_id": "E14",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 15: search_logs -> E15",
+      "step": 15,
+      "evidence_id": "E15",
+      "updates": [
+        "H3 (kafka_skew) gained supporting evidence E15"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13",
+            "E15"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 16: search_logs -> E16",
+      "step": 16,
+      "evidence_id": "E16",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13",
+            "E15"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 17: search_logs -> E17",
+      "step": 17,
+      "evidence_id": "E17",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13",
+            "E15"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 18: search_logs -> E18",
+      "step": 18,
+      "evidence_id": "E18",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13",
+            "E15"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 19: search_logs -> E19",
+      "step": 19,
+      "evidence_id": "E19",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13",
+            "E15"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "After Step 20: search_logs -> E20",
+      "step": 20,
+      "evidence_id": "E20",
+      "updates": [
+        "Contextual / baseline telemetry recorded."
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "open",
+          "evidence_for": [
+            "E8",
+            "E13",
+            "E15"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "open",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Final Hypothesis Board Evaluation",
+      "step": 21,
+      "evidence_id": null,
+      "updates": [
+        "H1 finalized as REFUTED (stg_orders.null_rate_customer_id=0.004 (z=0.12), recent_schema_changes=0)",
+        "H2 finalized as REFUTED (fct_orders.duplicate_rate=0.002 (z=-0.04), max_tx_ratio=1.00, deploys=0, configs=0)",
+        "H3 finalized as SUPPORTED (top_partition=orders_raw_p2 avg_lag=23100.9, skew_ratio=1533.9x, max_freshness=1437.7s)",
+        "H4 finalized as REFUTED (source_api.row_count pct_change=-4.3% (z=-0.39), job_failures=0)",
+        "H5 finalized as REFUTED (warehouse_cpu=44.2% (z=-0.29), queue_depth=2.3, sibling_dur_z=-0.16)"
+      ],
+      "board": [
+        {
+          "id": "H1",
+          "category": "schema_drift",
+          "target_component": "source_api",
+          "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+          "status": "refuted",
+          "evidence_for": [],
+          "evidence_against": [
+            "E3",
+            "E10"
+          ]
+        },
+        {
+          "id": "H2",
+          "category": "code_deploy_config",
+          "target_component": "transform_orders",
+          "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+          "status": "refuted",
+          "evidence_for": [],
+          "evidence_against": [
+            "E2",
+            "E4",
+            "E11"
+          ]
+        },
+        {
+          "id": "H3",
+          "category": "kafka_skew",
+          "target_component": "orders_raw",
+          "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+          "status": "supported",
+          "evidence_for": [
+            "E8",
+            "E13",
+            "E15"
+          ],
+          "evidence_against": []
+        },
+        {
+          "id": "H4",
+          "category": "upstream_data",
+          "target_component": "source_api",
+          "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+          "status": "refuted",
+          "evidence_for": [],
+          "evidence_against": [
+            "E9"
+          ]
+        },
+        {
+          "id": "H5",
+          "category": "infra_resource",
+          "target_component": "warehouse",
+          "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+          "status": "refuted",
+          "evidence_for": [],
+          "evidence_against": [
+            "E5",
+            "E6",
+            "E7"
+          ]
+        }
+      ]
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "tool": "get_lineage",
+      "args": {
+        "node": "orders_raw",
+        "direction": "both",
+        "depth": 7
+      },
+      "evidence_id": "E1",
+      "duration_ms": 1.029,
+      "summary": "Lineage for orders_raw (both, depth=7): upstream=['source_api'], downstream=['orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 2,
+      "tool": "list_changes",
+      "args": {
+        "start": "2026-12-17T07:45:00Z",
+        "end": "2026-12-18T11:00:00Z"
+      },
+      "evidence_id": "E2",
+      "duration_ms": 0.772,
+      "summary": "Found 2 change_events in [2026-12-17T07:45:00Z, 2026-12-18T11:00:00Z].",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 3,
+      "tool": "get_schema_history",
+      "args": {
+        "table": "*",
+        "start": "2026-12-17T07:45:00Z",
+        "end": "2026-12-18T11:00:00Z"
+      },
+      "evidence_id": "E3",
+      "duration_ms": 0.753,
+      "summary": "Found 0 schema_history events for table='*' in [2026-12-17T07:45:00Z, 2026-12-18T11:00:00Z].",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 4,
+      "tool": "get_job_runs",
+      "args": {
+        "job": "*",
+        "start": "2026-12-18T07:00:00Z",
+        "end": "2026-12-18T11:00:00Z"
+      },
+      "evidence_id": "E4",
+      "duration_ms": 8.439,
+      "summary": "Found 80 job_runs for job='*' (0 failures) in [2026-12-18T07:00:00Z, 2026-12-18T11:00:00Z].",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 5,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "warehouse",
+        "metric": "warehouse_cpu_pct",
+        "window": "180m"
+      },
+      "evidence_id": "E5",
+      "duration_ms": 82.352,
+      "summary": "warehouse.warehouse_cpu_pct over last 180m: current_mean=44.241 vs baseline_median=45.3253 (z=-0.29, -2.3%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 6,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "warehouse",
+        "metric": "query_queue_depth",
+        "window": "180m"
+      },
+      "evidence_id": "E6",
+      "duration_ms": 40.502,
+      "summary": "warehouse.query_queue_depth over last 180m: current_mean=2.3204 vs baseline_median=2.0 (z=0.44, +1.2%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 7,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "sync_inventory",
+        "metric": "job_duration_sec",
+        "window": "180m"
+      },
+      "evidence_id": "E7",
+      "duration_ms": 50.301,
+      "summary": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0342 vs baseline_median=33.3606 (z=-0.16, -1.0%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 8,
+      "tool": "run_select",
+      "args": {
+        "sql": "SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T07:45:00Z' GROUP BY component ORDER BY avg_lag DESC"
+      },
+      "evidence_id": "E8",
+      "duration_ms": 92.093,
+      "summary": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 9,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "source_api",
+        "metric": "row_count",
+        "window": "180m"
+      },
+      "evidence_id": "E9",
+      "duration_ms": 37.274,
+      "summary": "source_api.row_count over last 180m: current_mean=1252.409 vs baseline_median=1315.5401 (z=-0.39, -4.3%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 10,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "stg_orders",
+        "metric": "null_rate_customer_id",
+        "window": "180m"
+      },
+      "evidence_id": "E10",
+      "duration_ms": 31.921,
+      "summary": "stg_orders.null_rate_customer_id over last 180m: current_mean=0.0041 vs baseline_median=0.004 (z=0.12, +4.1%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 11,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "fct_orders",
+        "metric": "duplicate_rate",
+        "window": "180m"
+      },
+      "evidence_id": "E11",
+      "duration_ms": 43.329,
+      "summary": "fct_orders.duplicate_rate over last 180m: current_mean=0.002 vs baseline_median=0.002 (z=-0.04, -1.9%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 12,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "mart_revenue_daily",
+        "metric": "revenue_usd",
+        "window": "180m"
+      },
+      "evidence_id": "E12",
+      "duration_ms": 45.411,
+      "summary": "mart_revenue_daily.revenue_usd over last 180m: current_mean=59900.6115 vs baseline_median=62693.0946 (z=-0.36, -4.2%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 13,
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "orders_raw",
+        "metric": "freshness_lag_sec",
+        "window": "180m"
+      },
+      "evidence_id": "E13",
+      "duration_ms": 40.553,
+      "summary": "orders_raw.freshness_lag_sec over last 180m: current_mean=852.9806 vs baseline_median=30.5287 (z=257.5, +2704.3%).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 14,
+      "tool": "search_logs",
+      "args": {
+        "component": "source_api",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "evidence_id": "E14",
+      "duration_ms": 1.17,
+      "summary": "Found 0 log entries for component='source_api' (query='', level=ANY).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 15,
+      "tool": "search_logs",
+      "args": {
+        "component": "orders_raw",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "evidence_id": "E15",
+      "duration_ms": 1.971,
+      "summary": "Found 5 log entries for component='orders_raw' (query='', level=ANY).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 16,
+      "tool": "search_logs",
+      "args": {
+        "component": "stg_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "evidence_id": "E16",
+      "duration_ms": 0.879,
+      "summary": "Found 0 log entries for component='stg_orders' (query='', level=ANY).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 17,
+      "tool": "search_logs",
+      "args": {
+        "component": "transform_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "evidence_id": "E17",
+      "duration_ms": 1.434,
+      "summary": "Found 3 log entries for component='transform_orders' (query='', level=ANY).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 18,
+      "tool": "search_logs",
+      "args": {
+        "component": "fct_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "evidence_id": "E18",
+      "duration_ms": 0.883,
+      "summary": "Found 0 log entries for component='fct_orders' (query='', level=ANY).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 19,
+      "tool": "search_logs",
+      "args": {
+        "component": "warehouse",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "evidence_id": "E19",
+      "duration_ms": 1.081,
+      "summary": "Found 0 log entries for component='warehouse' (query='', level=ANY).",
+      "hypothesis_updates": []
+    },
+    {
+      "step": 20,
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "evidence_id": "E20",
+      "duration_ms": 1.222,
+      "summary": "Found 3 log entries for component='ingest_orders' (query='', level=ANY).",
+      "hypothesis_updates": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "tool": "get_lineage",
+      "args": {
+        "node": "orders_raw",
+        "direction": "both",
+        "depth": 7
+      },
+      "source": "lineage:orders_raw",
+      "summary": "Lineage for orders_raw (both, depth=7): upstream=['source_api'], downstream=['orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+      "result_hash": "9017791fffaa2889",
+      "duration_ms": 1.029
+    },
+    {
+      "evidence_id": "E2",
+      "tool": "list_changes",
+      "args": {
+        "start": "2026-12-17T07:45:00Z",
+        "end": "2026-12-18T11:00:00Z"
+      },
+      "source": "change_events:all",
+      "summary": "Found 2 change_events in [2026-12-17T07:45:00Z, 2026-12-18T11:00:00Z].",
+      "result_hash": "155261870fa2b5c2",
+      "duration_ms": 0.772
+    },
+    {
+      "evidence_id": "E3",
+      "tool": "get_schema_history",
+      "args": {
+        "table": "*",
+        "start": "2026-12-17T07:45:00Z",
+        "end": "2026-12-18T11:00:00Z"
+      },
+      "source": "schema_history:*",
+      "summary": "Found 0 schema_history events for table='*' in [2026-12-17T07:45:00Z, 2026-12-18T11:00:00Z].",
+      "result_hash": "0f08feef37b03b7c",
+      "duration_ms": 0.753
+    },
+    {
+      "evidence_id": "E4",
+      "tool": "get_job_runs",
+      "args": {
+        "job": "*",
+        "start": "2026-12-18T07:00:00Z",
+        "end": "2026-12-18T11:00:00Z"
+      },
+      "source": "job_runs:*",
+      "summary": "Found 80 job_runs for job='*' (0 failures) in [2026-12-18T07:00:00Z, 2026-12-18T11:00:00Z].",
+      "result_hash": "91735e571ab66c1f",
+      "duration_ms": 8.439
+    },
+    {
+      "evidence_id": "E5",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "warehouse",
+        "metric": "warehouse_cpu_pct",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:warehouse.warehouse_cpu_pct",
+      "summary": "warehouse.warehouse_cpu_pct over last 180m: current_mean=44.241 vs baseline_median=45.3253 (z=-0.29, -2.3%).",
+      "result_hash": "069d60afac3fc923",
+      "duration_ms": 82.352
+    },
+    {
+      "evidence_id": "E6",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "warehouse",
+        "metric": "query_queue_depth",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:warehouse.query_queue_depth",
+      "summary": "warehouse.query_queue_depth over last 180m: current_mean=2.3204 vs baseline_median=2.0 (z=0.44, +1.2%).",
+      "result_hash": "098e0028025523a5",
+      "duration_ms": 40.502
+    },
+    {
+      "evidence_id": "E7",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "sync_inventory",
+        "metric": "job_duration_sec",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:sync_inventory.job_duration_sec",
+      "summary": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0342 vs baseline_median=33.3606 (z=-0.16, -1.0%).",
+      "result_hash": "8321d5695830b551",
+      "duration_ms": 50.301
+    },
+    {
+      "evidence_id": "E8",
+      "tool": "run_select",
+      "args": {
+        "sql": "SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T07:45:00Z' GROUP BY component ORDER BY avg_lag DESC"
+      },
+      "source": "sqlite:run_select",
+      "summary": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
+      "result_hash": "e0fc2f097dfe3249",
+      "duration_ms": 92.093
+    },
+    {
+      "evidence_id": "E9",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "source_api",
+        "metric": "row_count",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:source_api.row_count",
+      "summary": "source_api.row_count over last 180m: current_mean=1252.409 vs baseline_median=1315.5401 (z=-0.39, -4.3%).",
+      "result_hash": "6ef5eb940dae27dc",
+      "duration_ms": 37.274
+    },
+    {
+      "evidence_id": "E10",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "stg_orders",
+        "metric": "null_rate_customer_id",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:stg_orders.null_rate_customer_id",
+      "summary": "stg_orders.null_rate_customer_id over last 180m: current_mean=0.0041 vs baseline_median=0.004 (z=0.12, +4.1%).",
+      "result_hash": "087fbd0c5b691e65",
+      "duration_ms": 31.921
+    },
+    {
+      "evidence_id": "E11",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "fct_orders",
+        "metric": "duplicate_rate",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:fct_orders.duplicate_rate",
+      "summary": "fct_orders.duplicate_rate over last 180m: current_mean=0.002 vs baseline_median=0.002 (z=-0.04, -1.9%).",
+      "result_hash": "fb25d023f86c9698",
+      "duration_ms": 43.329
+    },
+    {
+      "evidence_id": "E12",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "mart_revenue_daily",
+        "metric": "revenue_usd",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:mart_revenue_daily.revenue_usd",
+      "summary": "mart_revenue_daily.revenue_usd over last 180m: current_mean=59900.6115 vs baseline_median=62693.0946 (z=-0.36, -4.2%).",
+      "result_hash": "11f6f380c1e72118",
+      "duration_ms": 45.411
+    },
+    {
+      "evidence_id": "E13",
+      "tool": "compare_to_baseline",
+      "args": {
+        "component": "orders_raw",
+        "metric": "freshness_lag_sec",
+        "window": "180m"
+      },
+      "source": "baseline_comparison:orders_raw.freshness_lag_sec",
+      "summary": "orders_raw.freshness_lag_sec over last 180m: current_mean=852.9806 vs baseline_median=30.5287 (z=257.5, +2704.3%).",
+      "result_hash": "10fdcc4c08eced90",
+      "duration_ms": 40.553
+    },
+    {
+      "evidence_id": "E14",
+      "tool": "search_logs",
+      "args": {
+        "component": "source_api",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "source": "logs:source_api",
+      "summary": "Found 0 log entries for component='source_api' (query='', level=ANY).",
+      "result_hash": "5e64479d3caf6743",
+      "duration_ms": 1.17
+    },
+    {
+      "evidence_id": "E15",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders_raw",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "source": "logs:orders_raw",
+      "summary": "Found 5 log entries for component='orders_raw' (query='', level=ANY).",
+      "result_hash": "bd7513a6d10f604f",
+      "duration_ms": 1.971
+    },
+    {
+      "evidence_id": "E16",
+      "tool": "search_logs",
+      "args": {
+        "component": "stg_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "source": "logs:stg_orders",
+      "summary": "Found 0 log entries for component='stg_orders' (query='', level=ANY).",
+      "result_hash": "9f901a93e77af2de",
+      "duration_ms": 0.879
+    },
+    {
+      "evidence_id": "E17",
+      "tool": "search_logs",
+      "args": {
+        "component": "transform_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "source": "logs:transform_orders",
+      "summary": "Found 3 log entries for component='transform_orders' (query='', level=ANY).",
+      "result_hash": "af2cb0fa0e92b7b7",
+      "duration_ms": 1.434
+    },
+    {
+      "evidence_id": "E18",
+      "tool": "search_logs",
+      "args": {
+        "component": "fct_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "source": "logs:fct_orders",
+      "summary": "Found 0 log entries for component='fct_orders' (query='', level=ANY).",
+      "result_hash": "44a17a4cf5bc9438",
+      "duration_ms": 0.883
+    },
+    {
+      "evidence_id": "E19",
+      "tool": "search_logs",
+      "args": {
+        "component": "warehouse",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "source": "logs:warehouse",
+      "summary": "Found 0 log entries for component='warehouse' (query='', level=ANY).",
+      "result_hash": "055db60bfee713cc",
+      "duration_ms": 1.081
+    },
+    {
+      "evidence_id": "E20",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest_orders",
+        "query": "",
+        "start": "2026-12-18T07:30:00Z",
+        "end": "2026-12-18T11:00:00Z",
+        "limit": 15
+      },
+      "source": "logs:ingest_orders",
+      "summary": "Found 3 log entries for component='ingest_orders' (query='', level=ANY).",
+      "result_hash": "e75ab9c22b4e63d0",
+      "duration_ms": 1.222
+    }
+  ],
+  "diagnosis": {
+    "incident_id": "INC-S3-202612181100",
+    "scenario_id": 3,
+    "summary": "Kafka hot-partition skew concentrated traffic onto orders_raw_p2, growing lag on a single partition and breaching downstream freshness SLA ([E13], [E15], [E8]).",
+    "root_cause": "Hot-key partition skew on orders_raw partition 2 (orders_raw_p2) overloaded single-partition consumption while partitions 0, 1, and 3 remained near zero ([E8], [E15]).",
+    "category": "kafka_skew",
+    "estimated_onset_ts": "2026-12-18T07:45:00Z",
+    "where_component": "orders_raw",
+    "lineage_path": [
+      "orders_raw"
+    ],
+    "why": "Starting around 2026-12-18T07:45:00Z, hot-key skew overloaded orders_raw_p2 ([E8], [E15]), driving orders_raw and downstream mart_revenue_daily freshness_lag_sec past the 600s SLA ([E13], [E1]).",
+    "causal_chain": [
+      {
+        "ts": "2026-12-18T07:45:00Z",
+        "component": "orders_raw",
+        "event": "Partition 2 lag diverged while p0/p1/p3 stayed flat",
+        "evidence_id": "E8"
+      },
+      {
+        "ts": "2026-12-18T11:00:00Z",
+        "component": "mart_revenue_daily",
+        "event": "Freshness SLA (>600s) breached downstream",
+        "evidence_id": "E13"
+      }
+    ],
+    "blast_radius": [
+      "ingest_orders",
+      "stg_orders",
+      "transform_orders",
+      "fct_orders",
+      "build_revenue_mart",
+      "mart_revenue_daily"
+    ],
+    "confidence": 0.89,
+    "confidence_label": "High",
+    "confidence_rationale": "Rubric=0.89 (sources=0.24 [2 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 0.89 (High).",
+    "rubric_breakdown": {
+      "independent_sources_score": 0.24,
+      "temporal_alignment_score": 0.25,
+      "alternatives_refuted_score": 0.2,
+      "mechanism_explained_score": 0.2,
+      "contradiction_penalty": 0.0,
+      "single_source_penalty": 0.0,
+      "competing_hypotheses_penalty": 0.0,
+      "raw_rubric_score": 0.89,
+      "llm_confidence": null,
+      "capped_by_unrefuted_alternative": false,
+      "final_confidence": 0.89,
+      "rationale": "Rubric=0.89 (sources=0.24 [2 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 0.89 (High)."
+    },
+    "evidence": [
+      {
+        "evidence_id": "E13",
+        "source": "baseline_comparison:orders_raw.freshness_lag_sec",
+        "finding": "orders_raw.freshness_lag_sec over last 180m: current_mean=852.9806 vs baseline_median=30.5287 (z=257.5, +2704.3%).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E15",
+        "source": "logs:orders_raw",
+        "finding": "Found 5 log entries for component='orders_raw' (query='', level=ANY).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E8",
+        "source": "sqlite:run_select",
+        "finding": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E1",
+        "source": "lineage:orders_raw",
+        "finding": "Lineage for orders_raw (both, depth=7): upstream=['source_api'], downstream=['orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+        "relation": "context"
+      },
+      {
+        "evidence_id": "E7",
+        "source": "baseline_comparison:sync_inventory.job_duration_sec",
+        "finding": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0342 vs baseline_median=33.3606 (z=-0.16, -1.0%).",
+        "relation": "context"
+      }
+    ],
+    "hypotheses_ruled_out": [
+      {
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "reason": "stg_orders.null_rate_customer_id=0.004 (z=0.12), recent_schema_changes=0",
+        "evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "reason": "fct_orders.duplicate_rate=0.002 (z=-0.04), max_tx_ratio=1.00, deploys=0, configs=0",
+        "evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      },
+      {
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "reason": "source_api.row_count pct_change=-4.3% (z=-0.39), job_failures=0",
+        "evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "reason": "warehouse_cpu=44.2% (z=-0.29), queue_depth=2.3, sibling_dur_z=-0.16",
+        "evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "ranked_hypotheses": [
+      {
+        "rank": 1,
+        "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "category": "kafka_skew",
+        "target_component": "orders_raw",
+        "status": "supported",
+        "score": 0.89,
+        "supporting_evidence_ids": [
+          "E13",
+          "E15",
+          "E8"
+        ],
+        "contradicting_evidence_ids": []
+      },
+      {
+        "rank": 2,
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "rank": 3,
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "rank": 4,
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "target_component": "transform_orders",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      },
+      {
+        "rank": 5,
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "target_component": "warehouse",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "unknowns": [],
+    "recommended_actions": [
+      "Inspect producer partitioning key (hot merchant_id) and add composite/salted partition key.",
+      "Temporarily increase orders_raw partition count or isolate high-volume merchant traffic."
+    ],
+    "mode": "deterministic",
+    "total_tool_calls": 20,
+    "generated_at": "2026-12-18T06:30:29Z"
+  },
+  "audit_summary": {
+    "audit_file": "scenario_3_audit.jsonl",
+    "total_entries": 20,
+    "writes_performed": 0,
+    "all_read_only": true
+  }
+}

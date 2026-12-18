@@ -113,6 +113,7 @@ make setup   # Create .venv and install dependencies
 make data    # Generate 7-day SQLite DBs & JSONL logs for all 6 scenarios
 make test    # Run full pytest suite (including read-only proofs)
 make eval    # Run 6-scenario evaluation harness -> eval/report.md
+make traces  # Regenerate reasoning traces, scenario audit logs, and approval packages
 make demo    # Launch Streamlit UI
 ```
 
@@ -164,3 +165,25 @@ Evaluation summary (`eval/report.md`):
   - **Streaming:** Kafka AdminClient read-only consumer group offset & partition lag inspection
   - **Warehouse & Lineage:** Snowflake / BigQuery read-only `INFORMATION_SCHEMA` & `QUERY_HISTORY` roles + OpenLineage / dbt manifest ingestion
 - **Multi-Incident Concurrency:** Extend Stage A clustering to track simultaneous unrelated incidents via community detection on the lineage graph.
+
+---
+
+## Deliverables
+
+- **System Design Document:** [docs/DESIGN.md](docs/DESIGN.md)
+- **Usage & AI Assistance Declaration:** [USAGE_DECLARATION.md](USAGE_DECLARATION.md)
+- **Evaluation Report:** [eval/report.md](eval/report.md)
+- **Human Change Approval Packages (Advisory Only):**
+  - [INC-S1.md](docs/approval_packages/INC-S1.md) — Scenario 1: Upstream Schema Drift
+  - [INC-S2.md](docs/approval_packages/INC-S2.md) — Scenario 2: Bad Deploy Join Fan-Out
+  - [INC-S3.md](docs/approval_packages/INC-S3.md) — Scenario 3: Kafka Partition Skew
+  - [INC-S4.md](docs/approval_packages/INC-S4.md) — Scenario 4: Upstream Source Outage
+  - [INC-S5.md](docs/approval_packages/INC-S5.md) — Scenario 5: Warehouse Resource Contention
+  - [INC-S6.md](docs/approval_packages/INC-S6.md) — Scenario 6: Ambiguous Overlapping Signals
+- **Full Reasoning Traces & Per-Scenario Audit Logs** (regenerate with `make traces`):
+  - Scenario 1: [scenario_1_trace.md](traces/scenario_1_trace.md) · [scenario_1_trace.json](traces/scenario_1_trace.json) · [scenario_1_audit.jsonl](traces/scenario_1_audit.jsonl)
+  - Scenario 2: [scenario_2_trace.md](traces/scenario_2_trace.md) · [scenario_2_trace.json](traces/scenario_2_trace.json) · [scenario_2_audit.jsonl](traces/scenario_2_audit.jsonl)
+  - Scenario 3: [scenario_3_trace.md](traces/scenario_3_trace.md) · [scenario_3_trace.json](traces/scenario_3_trace.json) · [scenario_3_audit.jsonl](traces/scenario_3_audit.jsonl)
+  - Scenario 4: [scenario_4_trace.md](traces/scenario_4_trace.md) · [scenario_4_trace.json](traces/scenario_4_trace.json) · [scenario_4_audit.jsonl](traces/scenario_4_audit.jsonl)
+  - Scenario 5: [scenario_5_trace.md](traces/scenario_5_trace.md) · [scenario_5_trace.json](traces/scenario_5_trace.json) · [scenario_5_audit.jsonl](traces/scenario_5_audit.jsonl)
+  - Scenario 6: [scenario_6_trace.md](traces/scenario_6_trace.md) · [scenario_6_trace.json](traces/scenario_6_trace.json) · [scenario_6_audit.jsonl](traces/scenario_6_audit.jsonl)

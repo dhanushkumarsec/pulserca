@@ -7,7 +7,7 @@ else
 	VENV_PY := $(VENV_DIR)/bin/python
 endif
 
-.PHONY: setup data test eval demo clean
+.PHONY: setup data test eval traces demo clean
 
 setup:
 	$(PYTHON) -m venv $(VENV_DIR)
@@ -23,6 +23,9 @@ test:
 
 eval:
 	$(VENV_PY) -m pulserca.eval.run_eval
+
+traces:
+	$(VENV_PY) -m pulserca.eval.generate_traces
 
 demo:
 	$(VENV_PY) -m streamlit run ui/app.py
