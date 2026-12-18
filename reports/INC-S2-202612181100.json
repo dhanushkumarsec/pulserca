@@ -1,0 +1,217 @@
+{
+  "incident_id": "INC-S2-202612181100",
+  "scenario_id": 2,
+  "summary": "Bad deploy of transform_orders v2.4.1 introduced a join fan-out, elevating fct_orders duplicate_rate and inflating mart_revenue_daily revenue ([E11], [E12], [E18], [E2], [E4]).",
+  "root_cause": "Deploy of transform_orders v2.4.1 introduced a many-to-many join fan-out ([E2], [E4]).",
+  "category": "code_deploy_config",
+  "estimated_onset_ts": "2026-12-18T08:11:00Z",
+  "where_component": "transform_orders",
+  "lineage_path": [
+    "transform_orders",
+    "fct_orders"
+  ],
+  "why": "At 2026-12-18T08:11:00Z, transform_orders v2.4.1 was deployed ([E2]); rows_out/rows_in expanded to ~1.85x ([E4]), spiking fct_orders duplicate_rate and inflating mart_revenue_daily revenue ([E11], [E18], [E12]).",
+  "causal_chain": [
+    {
+      "ts": "2026-12-18T08:11:00Z",
+      "component": "transform_orders",
+      "event": "Deployed v2.4.1 loyalty join refactor",
+      "evidence_id": "E2"
+    },
+    {
+      "ts": "2026-12-18T08:15:00Z",
+      "component": "transform_orders",
+      "event": "rows_out/rows_in jumped to ~1.85x",
+      "evidence_id": "E4"
+    },
+    {
+      "ts": "2026-12-18T11:00:00Z",
+      "component": "fct_orders",
+      "event": "duplicate_rate surged to ~0.46",
+      "evidence_id": "E11"
+    }
+  ],
+  "blast_radius": [
+    "fct_orders",
+    "build_revenue_mart",
+    "mart_revenue_daily"
+  ],
+  "confidence": 1.0,
+  "confidence_label": "High",
+  "confidence_rationale": "Rubric=1.00 (sources=0.35 [4 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High).",
+  "rubric_breakdown": {
+    "independent_sources_score": 0.35,
+    "temporal_alignment_score": 0.25,
+    "alternatives_refuted_score": 0.2,
+    "mechanism_explained_score": 0.2,
+    "contradiction_penalty": 0.0,
+    "single_source_penalty": 0.0,
+    "competing_hypotheses_penalty": 0.0,
+    "raw_rubric_score": 1.0,
+    "llm_confidence": null,
+    "capped_by_unrefuted_alternative": false,
+    "final_confidence": 1.0,
+    "rationale": "Rubric=1.00 (sources=0.35 [4 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High)."
+  },
+  "evidence": [
+    {
+      "evidence_id": "E11",
+      "source": "baseline_comparison:fct_orders.duplicate_rate",
+      "finding": "fct_orders.duplicate_rate over last 180m: current_mean=0.4226 vs baseline_median=0.002 (z=472.81, +20651.7%).",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E12",
+      "source": "baseline_comparison:mart_revenue_daily.revenue_usd",
+      "finding": "mart_revenue_daily.revenue_usd over last 180m: current_mean=107919.4981 vs baseline_median=63324.7252 (z=5.77, +71.0%).",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E18",
+      "source": "logs:fct_orders",
+      "finding": "Found 5 log entries for component='fct_orders' (query='', level=ANY).",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E2",
+      "source": "change_events:all",
+      "finding": "Found 3 change_events in [2026-12-17T08:15:00Z, 2026-12-18T11:00:00Z].",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E4",
+      "source": "job_runs:*",
+      "finding": "Found 70 job_runs for job='*' (0 failures) in [2026-12-18T07:30:00Z, 2026-12-18T11:00:00Z].",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E1",
+      "source": "lineage:fct_orders",
+      "finding": "Lineage for fct_orders (both, depth=7): upstream=['transform_orders', 'stg_orders', 'warehouse', 'ingest_orders', 'orders_raw', 'source_api'], downstream=['build_revenue_mart', 'mart_revenue_daily'].",
+      "relation": "context"
+    },
+    {
+      "evidence_id": "E7",
+      "source": "baseline_comparison:sync_inventory.job_duration_sec",
+      "finding": "sync_inventory.job_duration_sec over last 180m: current_mean=33.2673 vs baseline_median=33.2904 (z=-0.01, -0.2%).",
+      "relation": "context"
+    }
+  ],
+  "hypotheses_ruled_out": [
+    {
+      "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+      "category": "schema_drift",
+      "reason": "stg_orders.null_rate_customer_id=0.004 (z=0.2), recent_schema_changes=0",
+      "evidence_ids": [
+        "E10",
+        "E3"
+      ]
+    },
+    {
+      "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+      "category": "kafka_skew",
+      "reason": "top_partition=orders_raw_p1 avg_lag=16.6, skew_ratio=1.1x, max_freshness=40.0s",
+      "evidence_ids": [
+        "E13",
+        "E8"
+      ]
+    },
+    {
+      "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+      "category": "upstream_data",
+      "reason": "source_api.row_count pct_change=-4.3% (z=-0.41), job_failures=0",
+      "evidence_ids": [
+        "E9"
+      ]
+    },
+    {
+      "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+      "category": "infra_resource",
+      "reason": "warehouse_cpu=44.5% (z=-0.19), queue_depth=2.2, sibling_dur_z=-0.01",
+      "evidence_ids": [
+        "E5",
+        "E6",
+        "E7"
+      ]
+    }
+  ],
+  "ranked_hypotheses": [
+    {
+      "rank": 1,
+      "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+      "category": "code_deploy_config",
+      "target_component": "transform_orders",
+      "status": "supported",
+      "score": 1.0,
+      "supporting_evidence_ids": [
+        "E11",
+        "E12",
+        "E18",
+        "E2",
+        "E4"
+      ],
+      "contradicting_evidence_ids": []
+    },
+    {
+      "rank": 2,
+      "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+      "category": "upstream_data",
+      "target_component": "source_api",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E9"
+      ]
+    },
+    {
+      "rank": 3,
+      "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+      "category": "schema_drift",
+      "target_component": "source_api",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E10",
+        "E3"
+      ]
+    },
+    {
+      "rank": 4,
+      "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+      "category": "kafka_skew",
+      "target_component": "orders_raw",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E13",
+        "E8"
+      ]
+    },
+    {
+      "rank": 5,
+      "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+      "category": "infra_resource",
+      "target_component": "warehouse",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E5",
+        "E6",
+        "E7"
+      ]
+    }
+  ],
+  "unknowns": [],
+  "recommended_actions": [
+    "Roll back transform_orders from v2.4.1 to previous known-good version.",
+    "Add uniqueness/cardinality assertion on order_id in transform_orders CI and runtime checks.",
+    "Re-run transform_orders and build_revenue_mart for the affected window after rollback."
+  ],
+  "mode": "deterministic",
+  "total_tool_calls": 20,
+  "generated_at": "2026-12-18T05:54:34Z"
+}

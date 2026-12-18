@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+data/*.db
+data/logs/
+audit/*.jsonl
+.DS_Store
+
+data/
