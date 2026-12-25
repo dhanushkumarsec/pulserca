@@ -1,0 +1,440 @@
+{
+  "incident_id": "INC-S5-202612181100",
+  "gate_state": "AWAITING_APPROVAL",
+  "gate_history": [
+    {
+      "from_state": null,
+      "to_state": "DETECTED",
+      "timestamp": "2026-12-25T10:57:15Z",
+      "actor": "pulserca.detector",
+      "note": "Incident detected in Stage A."
+    },
+    {
+      "from_state": "DETECTED",
+      "to_state": "INVESTIGATED",
+      "timestamp": "2026-12-25T10:57:16Z",
+      "actor": "pulserca.investigator",
+      "note": "mode=offline"
+    },
+    {
+      "from_state": "INVESTIGATED",
+      "to_state": "DIAGNOSED",
+      "timestamp": "2026-12-25T10:57:16Z",
+      "actor": "pulserca.diagnoser",
+      "note": "confidence=1.0"
+    },
+    {
+      "from_state": "DIAGNOSED",
+      "to_state": "RECOMMENDED",
+      "timestamp": "2026-12-25T10:57:16Z",
+      "actor": "pulserca.recommender",
+      "note": "2 ranked advisory action(s) generated."
+    },
+    {
+      "from_state": "RECOMMENDED",
+      "to_state": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-25T10:57:16Z",
+      "actor": "pulserca.orchestrator",
+      "note": "Automated workflow stopped at human approval gate; 0 writes performed."
+    }
+  ],
+  "executive_summary": {
+    "what": "Ad-hoc query storm saturated shared warehouse compute, spiking CPU and query queue depth and degrading job_duration_sec across unrelated jobs ([E5], [E6], [E7], [E19]).",
+    "where": "warehouse",
+    "lineage_path": [
+      "warehouse",
+      "build_revenue_mart",
+      "mart_revenue_daily"
+    ],
+    "why": "At 2026-12-18T08:08:00Z, heavy ad-hoc queries queued on the shared warehouse ([E2], [E19]), driving CPU to ~96% and queue depth >25 ([E5], [E6]), slowing orders jobs and unrelated sibling sync_inventory alike ([E7], [E4]).",
+    "summary": "Shared warehouse resource contention (CPU ~96%, high queue depth) slowed jobs across both orders and unrelated sibling pipelines ([E19], [E2], [E5], [E6], [E7])."
+  },
+  "diagnosis": {
+    "incident_id": "INC-S5-202612181100",
+    "scenario_id": 5,
+    "summary": "Shared warehouse resource contention (CPU ~96%, high queue depth) slowed jobs across both orders and unrelated sibling pipelines ([E19], [E2], [E5], [E6], [E7]).",
+    "root_cause": "Ad-hoc query storm saturated shared warehouse compute, spiking CPU and query queue depth and degrading job_duration_sec across unrelated jobs ([E5], [E6], [E7], [E19]).",
+    "category": "infra_resource",
+    "estimated_onset_ts": "2026-12-18T08:08:00Z",
+    "where_component": "warehouse",
+    "lineage_path": [
+      "warehouse",
+      "build_revenue_mart",
+      "mart_revenue_daily"
+    ],
+    "why": "At 2026-12-18T08:08:00Z, heavy ad-hoc queries queued on the shared warehouse ([E2], [E19]), driving CPU to ~96% and queue depth >25 ([E5], [E6]), slowing orders jobs and unrelated sibling sync_inventory alike ([E7], [E4]).",
+    "causal_chain": [
+      {
+        "ts": "2026-12-18T08:08:00Z",
+        "component": "warehouse",
+        "event": "CPU saturated (~96%) and query queue spiked",
+        "evidence_id": "E5"
+      },
+      {
+        "ts": "2026-12-18T11:00:00Z",
+        "component": "sync_inventory",
+        "event": "Unrelated sibling job duration spiked ~3.6x",
+        "evidence_id": "E7"
+      }
+    ],
+    "blast_radius": [
+      "build_revenue_mart",
+      "transform_orders",
+      "ingest_orders",
+      "mart_revenue_daily",
+      "fct_orders",
+      "stg_orders"
+    ],
+    "confidence": 1.0,
+    "confidence_label": "High",
+    "confidence_rationale": "Rubric=1.00 (sources=0.35 [3 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High).",
+    "rubric_breakdown": {
+      "independent_sources_score": 0.35,
+      "temporal_alignment_score": 0.25,
+      "alternatives_refuted_score": 0.2,
+      "mechanism_explained_score": 0.2,
+      "contradiction_penalty": 0.0,
+      "single_source_penalty": 0.0,
+      "competing_hypotheses_penalty": 0.0,
+      "raw_rubric_score": 1.0,
+      "llm_confidence": null,
+      "capped_by_unrefuted_alternative": false,
+      "final_confidence": 1.0,
+      "rationale": "Rubric=1.00 (sources=0.35 [3 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High)."
+    },
+    "evidence": [
+      {
+        "evidence_id": "E19",
+        "source": "logs:warehouse",
+        "finding": "Found 5 log entries for component='warehouse' (query='', level=ANY).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E2",
+        "source": "change_events:all",
+        "finding": "Found 3 change_events in [2026-12-17T08:10:00Z, 2026-12-18T11:00:00Z].",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E5",
+        "source": "baseline_comparison:warehouse.warehouse_cpu_pct",
+        "finding": "warehouse.warehouse_cpu_pct over last 180m: current_mean=92.4856 vs baseline_median=45.0643 (z=13.3, +105.5%).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E6",
+        "source": "baseline_comparison:warehouse.query_queue_depth",
+        "finding": "warehouse.query_queue_depth over last 180m: current_mean=26.4862 vs baseline_median=2.0 (z=16.52, +1044.8%).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E7",
+        "source": "baseline_comparison:sync_inventory.job_duration_sec",
+        "finding": "sync_inventory.job_duration_sec over last 180m: current_mean=114.2682 vs baseline_median=33.3045 (z=39.24, +242.9%).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E1",
+        "source": "lineage:mart_revenue_daily",
+        "finding": "Lineage for mart_revenue_daily (both, depth=7): upstream=['build_revenue_mart', 'fct_orders', 'warehouse', 'transform_orders', 'stg_orders', 'ingest_orders', 'orders_raw', 'source_api'], downstream=[].",
+        "relation": "context"
+      }
+    ],
+    "hypotheses_ruled_out": [
+      {
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "reason": "stg_orders.null_rate_customer_id=0.004 (z=-0.01), recent_schema_changes=0",
+        "evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "reason": "fct_orders.duplicate_rate=0.002 (z=0.07), max_tx_ratio=0.99, deploys=0, configs=0",
+        "evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      },
+      {
+        "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "category": "kafka_skew",
+        "reason": "top_partition=orders_raw_p1 avg_lag=16.7, skew_ratio=1.1x, max_freshness=39.2s",
+        "evidence_ids": [
+          "E13",
+          "E8"
+        ]
+      },
+      {
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "reason": "source_api.row_count pct_change=-3.9% (z=-0.37), job_failures=0",
+        "evidence_ids": [
+          "E9"
+        ]
+      }
+    ],
+    "ranked_hypotheses": [
+      {
+        "rank": 1,
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "target_component": "warehouse",
+        "status": "supported",
+        "score": 1.0,
+        "supporting_evidence_ids": [
+          "E19",
+          "E2",
+          "E5",
+          "E6",
+          "E7"
+        ],
+        "contradicting_evidence_ids": []
+      },
+      {
+        "rank": 2,
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "rank": 3,
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "rank": 4,
+        "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "category": "kafka_skew",
+        "target_component": "orders_raw",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E13",
+          "E8"
+        ]
+      },
+      {
+        "rank": 5,
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "target_component": "transform_orders",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      }
+    ],
+    "unknowns": [],
+    "recommended_actions": [
+      "Isolate ad-hoc BI/backfill workloads to a separate warehouse compute pool or apply concurrency limits.",
+      "Throttle or terminate runaway ad-hoc queries from bi_adhoc_runner."
+    ],
+    "mode": "offline",
+    "total_tool_calls": 20,
+    "llm_tokens_in": 0,
+    "llm_tokens_out": 0,
+    "llm_cost_usd": 0.0,
+    "llm_runtime_sec": 0.482,
+    "fallback_reason": null,
+    "security_findings": [],
+    "generated_at": "2026-12-25T10:57:16Z"
+  },
+  "remediation_plan": {
+    "incident_id": "INC-S5-202612181100",
+    "diagnosis_ref": {
+      "root_cause": "Ad-hoc query storm saturated shared warehouse compute, spiking CPU and query queue depth and degrading job_duration_sec across unrelated jobs ([E5], [E6], [E7], [E19]).",
+      "category": "infra_resource",
+      "where_component": "warehouse",
+      "confidence": 1.0,
+      "confidence_label": "High"
+    },
+    "actions": [
+      {
+        "id": "ACT-001",
+        "rank": 1,
+        "title": "Throttle ad-hoc BI storm (bi_adhoc_runner) & isolate to dedicated compute pool",
+        "description": "Apply concurrency/queue guardrails to bi_adhoc_runner queries saturating shared warehouse CPU (~96%) and slowing both orders and sync_inventory jobs (E19, E2, E5, E6, E7).",
+        "type": "scale_or_throttle_warehouse_resources",
+        "risk_level": "Medium",
+        "risk_rationale": "Terminating/throttling ad-hoc queries interrupts in-flight analytical backfill.",
+        "impact": {
+          "affected_assets": [
+            "warehouse",
+            "ingest_orders",
+            "transform_orders",
+            "build_revenue_mart",
+            "sync_inventory"
+          ],
+          "downstream_blast_radius": [
+            "build_revenue_mart",
+            "transform_orders",
+            "ingest_orders",
+            "mart_revenue_daily",
+            "fct_orders",
+            "stg_orders"
+          ],
+          "expected_business_effect": "Immediately restores ETL slot availability across all pipelines.",
+          "estimated_downtime": "None (workload isolation)"
+        },
+        "preconditions": [
+          {
+            "name": "warehouse_saturation_confirmed",
+            "description": "Confirm warehouse CPU >= 85%.",
+            "status": "pass",
+            "verification_detail": "warehouse_cpu_pct current_mean=92.5%.",
+            "evidence_ids": [
+              "E5"
+            ]
+          },
+          {
+            "name": "cross_pipeline_impact_confirmed",
+            "description": "Confirm unrelated sibling job (sync_inventory) experienced duration spike.",
+            "status": "pass",
+            "verification_detail": "sync_inventory.job_duration_sec z=39.24.",
+            "evidence_ids": [
+              "E7"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "warehouse_cpu_pct",
+          "component": "warehouse",
+          "baseline_value": 45.0643,
+          "success_threshold": "Verify warehouse_cpu_pct < 75% (baseline=45.1%), query_queue_depth <= 5, and job_duration_sec returns to baseline.",
+          "observation_window": "30m",
+          "verifier_role": "analytics-infra-oncall"
+        },
+        "rollback_plan": {
+          "steps": [
+            "Restore default concurrency pool limits if legitimate scheduled ETL queries are throttled.",
+            "Re-queue paused ad-hoc backfill jobs into an off-peak maintenance window."
+          ],
+          "trigger_conditions": [
+            "warehouse.warehouse_cpu_pct worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "analytics-infra-oncall",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "15m",
+        "suggested_owner": "analytics-infra-oncall",
+        "supporting_evidence_ids": [
+          "E19",
+          "E2",
+          "E5",
+          "E6",
+          "E7"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "ACT-002",
+        "rank": 2,
+        "title": "Verify sibling job_duration_sec recovery across orders & sync_inventory",
+        "description": "Confirm query_queue_depth returns <= 5 and job_duration_sec normalizes across unrelated jobs (E19, E2, E5, E6, E7).",
+        "type": "monitor_only",
+        "risk_level": "Low",
+        "risk_rationale": "Read-only verification of contention relief.",
+        "impact": {
+          "affected_assets": [
+            "warehouse",
+            "sync_inventory",
+            "transform_orders"
+          ],
+          "downstream_blast_radius": [
+            "build_revenue_mart",
+            "transform_orders",
+            "ingest_orders",
+            "mart_revenue_daily",
+            "fct_orders",
+            "stg_orders"
+          ],
+          "expected_business_effect": "Confirms shared compute contention is fully resolved.",
+          "estimated_downtime": "None"
+        },
+        "preconditions": [
+          {
+            "name": "no_critical_sla_failure",
+            "description": "Verify zero hard job failures in the last 60 minutes.",
+            "status": "pass",
+            "verification_detail": "Observed 0 failed job runs across 20 runs.",
+            "evidence_ids": [
+              "E21"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "warehouse_cpu_pct",
+          "component": "warehouse",
+          "baseline_value": 45.0643,
+          "success_threshold": "Observe warehouse.warehouse_cpu_pct over 30m; escalate only if z-score exceeds 4.0 or freshness_lag_sec > 600s (baseline=45.06).",
+          "observation_window": "30m",
+          "verifier_role": "analytics-infra-oncall"
+        },
+        "rollback_plan": {
+          "steps": [
+            "No system changes performed; escalate immediately to incident commander if anomaly worsens."
+          ],
+          "trigger_conditions": [
+            "warehouse.warehouse_cpu_pct worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "oncall-triage",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "15-30m observation",
+        "suggested_owner": "oncall-triage",
+        "supporting_evidence_ids": [
+          "E19",
+          "E2",
+          "E5",
+          "E6",
+          "E7"
+        ],
+        "confidence": 0.96
+      }
+    ],
+    "no_corrective_action_reason": null,
+    "generated_at": "2026-12-25T10:57:16Z"
+  },
+  "audit_summary": {
+    "mode": "offline",
+    "total_tool_calls": 21,
+    "writes_performed": 0,
+    "db_sha256_before": "c23765b2935a6cc4237d058dabf0a99e63aea35685d285bac12610e065aee222",
+    "db_sha256_after": "c23765b2935a6cc4237d058dabf0a99e63aea35685d285bac12610e065aee222",
+    "checksum_unchanged": true
+  },
+  "approval_block": {
+    "options": [
+      "Approve",
+      "Reject",
+      "Request more investigation"
+    ],
+    "approver": null,
+    "timestamp": null,
+    "comment": null
+  }
+}

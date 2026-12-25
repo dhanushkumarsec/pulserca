@@ -10,7 +10,7 @@
     "transform_orders",
     "fct_orders"
   ],
-  "why": "At 2026-12-18T08:11:00Z, transform_orders v2.4.1 was deployed ([E2]); rows_out/rows_in expanded to ~1.85x ([E4]), spiking fct_orders duplicate_rate and inflating mart_revenue_daily revenue ([E11], [E18], [E12]).",
+  "why": "At 2026-12-18T08:11:00Z, transform_orders v2.4.1 was deployed ([E2]); rows_out/rows_in expanded sharply ([E4]), spiking fct_orders duplicate_rate and inflating mart_revenue_daily revenue ([E11], [E18], [E12]).",
   "causal_chain": [
     {
       "ts": "2026-12-18T08:11:00Z",
@@ -211,7 +211,13 @@
     "Add uniqueness/cardinality assertion on order_id in transform_orders CI and runtime checks.",
     "Re-run transform_orders and build_revenue_mart for the affected window after rollback."
   ],
-  "mode": "deterministic",
+  "mode": "offline",
   "total_tool_calls": 20,
-  "generated_at": "2026-12-18T06:33:05Z"
+  "llm_tokens_in": 0,
+  "llm_tokens_out": 0,
+  "llm_cost_usd": 0.0,
+  "llm_runtime_sec": 0.504,
+  "fallback_reason": null,
+  "security_findings": [],
+  "generated_at": "2026-12-25T10:57:10Z"
 }

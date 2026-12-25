@@ -211,7 +211,13 @@
     "Contact external source_api partner / check upstream status page for feed restoration.",
     "Prepare replay/backfill window once source_api feed recovers."
   ],
-  "mode": "deterministic",
+  "mode": "offline",
   "total_tool_calls": 20,
-  "generated_at": "2026-12-18T06:33:09Z"
+  "llm_tokens_in": 0,
+  "llm_tokens_out": 0,
+  "llm_cost_usd": 0.0,
+  "llm_runtime_sec": 0.574,
+  "fallback_reason": null,
+  "security_findings": [],
+  "generated_at": "2026-12-25T10:57:14Z"
 }

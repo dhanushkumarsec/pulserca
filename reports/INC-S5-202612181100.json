@@ -202,7 +202,13 @@
     "Isolate ad-hoc BI/backfill workloads to a separate warehouse compute pool or apply concurrency limits.",
     "Throttle or terminate runaway ad-hoc queries from bi_adhoc_runner."
   ],
-  "mode": "deterministic",
+  "mode": "offline",
   "total_tool_calls": 20,
-  "generated_at": "2026-12-18T06:33:11Z"
+  "llm_tokens_in": 0,
+  "llm_tokens_out": 0,
+  "llm_cost_usd": 0.0,
+  "llm_runtime_sec": 0.482,
+  "fallback_reason": null,
+  "security_findings": [],
+  "generated_at": "2026-12-25T10:57:16Z"
 }

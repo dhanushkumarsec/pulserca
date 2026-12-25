@@ -17,6 +17,10 @@ REPORTS_DIR = PROJECT_ROOT / "reports"
 AUDIT_DIR = PROJECT_ROOT / "audit"
 AUDIT_LOG_PATH = AUDIT_DIR / "audit.jsonl"
 DEFAULT_DB_PATH = DATA_DIR / "platform.db"
+APPROVALS_DIR = PROJECT_ROOT / "approvals"
+HANDOFF_DIR = PROJECT_ROOT / "handoff"
+TRACES_DIR = PROJECT_ROOT / "traces"
+SAMPLES_DIR = PROJECT_ROOT / "samples"
 
 
 SCENARIO_NAMES: dict[int, str] = {
@@ -59,16 +63,49 @@ def get_scenario_paths(scenario_id: int | None = None) -> ScenarioPaths:
 
 def get_anthropic_api_key() -> str | None:
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    return key or None
+    if not key or key.startswith("sk-ant-xxxx"):
+        return None
+    return key
 
 
 def get_anthropic_model() -> str:
-    return os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-20250514").strip() or "claude-sonnet-4-20250514"
+    return os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-6").strip() or "claude-sonnet-4-6"
+
+
+def get_investigator_mode() -> str:
+    raw = os.environ.get("INVESTIGATOR_MODE", "auto").strip().lower()
+    if raw in {"auto", "llm", "offline"}:
+        return raw
+    return "auto"
 
 
 def get_max_steps() -> int:
-    raw = os.environ.get("PULSERCA_MAX_STEPS", "14").strip()
+    raw = os.environ.get("MAX_TOOL_CALLS") or os.environ.get("PULSERCA_MAX_STEPS") or "16"
     try:
-        return max(4, min(30, int(raw)))
+        return max(4, min(30, int(str(raw).strip())))
     except ValueError:
-        return 14
+        return 16
+
+
+def get_llm_max_tokens() -> int:
+    raw = os.environ.get("LLM_MAX_TOKENS", "16000").strip()
+    try:
+        return max(1000, int(raw))
+    except ValueError:
+        return 16000
+
+
+def get_llm_budget_usd() -> float:
+    raw = os.environ.get("LLM_BUDGET_USD", "0.25").strip()
+    try:
+        return max(0.01, float(raw))
+    except ValueError:
+        return 0.25
+
+
+def get_llm_timeout_sec() -> float:
+    raw = os.environ.get("LLM_TIMEOUT_SEC", "45").strip()
+    try:
+        return max(5.0, float(raw))
+    except ValueError:
+        return 45.0

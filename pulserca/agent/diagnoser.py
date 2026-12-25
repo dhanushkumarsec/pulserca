@@ -217,7 +217,7 @@ def build_diagnosis(inv: InvestigationResult) -> Diagnosis:
         temporal_aligned = False
         mechanism_explained = False
 
-    elif inv.mode == "claude" and inv.llm_root_cause and inv.llm_summary and inv.llm_why:
+    elif inv.mode in {"claude", "llm"} and inv.llm_root_cause and inv.llm_summary and inv.llm_why:
         category = inv.llm_category or top_hyp.category
         where_comp = inv.llm_where_component or top_hyp.target_component
         summary = inv.llm_summary
@@ -242,10 +242,13 @@ def build_diagnosis(inv: InvestigationResult) -> Diagnosis:
         e_str = _fmt_eids(sup_eids)
 
         if category == "schema_drift":
-            null_eid = _pick_evidence_id(inv.evidence, "baseline_comparison:stg_orders.null_rate_customer_id")
+            null_eid = _pick_evidence_id(inv.evidence, "baseline_comparison:stg_orders.null_rate_")
             src_log = _pick_evidence_id(inv.evidence, "logs:source_api")
             stg_log = _pick_evidence_id(inv.evidence, "logs:stg_orders")
             rev_eid = _pick_evidence_id(inv.evidence, "baseline_comparison:mart_revenue_daily.revenue_usd")
+            drifted_col = "customer_id"
+            if null_eid and "null_rate_" in evidence_map[null_eid].source:
+                drifted_col = evidence_map[null_eid].source.split("null_rate_", 1)[1]
             # Estimate onset from schema_history or change_events
             if chg_eid and evidence_map[chg_eid].data.get("events"):
                 for ev in evidence_map[chg_eid].data["events"]:
@@ -253,16 +256,16 @@ def build_diagnosis(inv: InvestigationResult) -> Diagnosis:
                         onset_ts = ev["ts"]
                         break
             summary = (
-                f"Upstream schema drift at source_api renamed 'customer_id' to 'cust_id', "
-                f"causing null_rate_customer_id to spike in stg_orders and mart_revenue_daily revenue to drop ({e_str})."
+                f"Upstream schema drift at source_api renamed '{drifted_col}', "
+                f"causing null_rate_{drifted_col} to spike in stg_orders and mart_revenue_daily revenue to drop ({e_str})."
             )
             root_cause = (
-                f"Upstream schema drift in source_api renamed field 'customer_id' -> 'cust_id' without "
+                f"Upstream schema drift in source_api broke field '{drifted_col}' without "
                 f"downstream contract migration ({_fmt_eids([x for x in [chg_eid, sch_eid, src_log] if x])})."
             )
             why = (
-                f"At {onset_ts}, source_api emitted payload v4.2 with 'cust_id' ({_fmt_eids([x for x in [chg_eid, sch_eid] if x])}); "
-                f"stg_orders mapped missing 'customer_id' to NULL ({_fmt_eids([x for x in [null_eid, stg_log] if x])}), "
+                f"At {onset_ts}, source_api emitted a breaking schema change for '{drifted_col}' ({_fmt_eids([x for x in [chg_eid, sch_eid] if x])}); "
+                f"stg_orders mapped missing '{drifted_col}' to NULL ({_fmt_eids([x for x in [null_eid, stg_log] if x])}), "
                 f"causing downstream mart_revenue_daily revenue to drop ({_fmt_eids([x for x in [rev_eid, lin_eid] if x])})."
             )
             if chg_eid:
@@ -281,21 +284,23 @@ def build_diagnosis(inv: InvestigationResult) -> Diagnosis:
             dup_eid = _pick_evidence_id(inv.evidence, "baseline_comparison:fct_orders.duplicate_rate")
             rev_eid = _pick_evidence_id(inv.evidence, "baseline_comparison:mart_revenue_daily.revenue_usd")
             fct_log = _pick_evidence_id(inv.evidence, "logs:fct_orders")
+            deploy_ver = "recent release"
             if chg_eid:
                 for ev in evidence_map[chg_eid].data.get("events", []):
                     if ev["type"] == "deploy" and ev["component"] == "transform_orders":
                         onset_ts = ev["ts"]
+                        deploy_ver = ev.get("version") or deploy_ver
                         break
             summary = (
-                f"Bad deploy of transform_orders v2.4.1 introduced a join fan-out, elevating fct_orders "
+                f"Bad deploy of transform_orders {deploy_ver} introduced a join fan-out, elevating fct_orders "
                 f"duplicate_rate and inflating mart_revenue_daily revenue ({e_str})."
             )
             root_cause = (
-                f"Deploy of transform_orders v2.4.1 introduced a many-to-many join fan-out ({_fmt_eids([x for x in [chg_eid, job_eid] if x])})."
+                f"Deploy of transform_orders {deploy_ver} introduced a many-to-many join fan-out ({_fmt_eids([x for x in [chg_eid, job_eid] if x])})."
             )
             why = (
-                f"At {onset_ts}, transform_orders v2.4.1 was deployed ({_fmt_eids([x for x in [chg_eid] if x])}); "
-                f"rows_out/rows_in expanded to ~1.85x ({_fmt_eids([x for x in [job_eid] if x])}), spiking fct_orders duplicate_rate "
+                f"At {onset_ts}, transform_orders {deploy_ver} was deployed ({_fmt_eids([x for x in [chg_eid] if x])}); "
+                f"rows_out/rows_in expanded sharply ({_fmt_eids([x for x in [job_eid] if x])}), spiking fct_orders duplicate_rate "
                 f"and inflating mart_revenue_daily revenue ({_fmt_eids([x for x in [dup_eid, fct_log, rev_eid] if x])})."
             )
             if chg_eid:
@@ -313,16 +318,19 @@ def build_diagnosis(inv: InvestigationResult) -> Diagnosis:
         elif category == "kafka_skew":
             fresh_eid = _pick_evidence_id(inv.evidence, "baseline_comparison:orders_raw.freshness_lag_sec")
             kfk_log = _pick_evidence_id(inv.evidence, "logs:orders_raw")
+            hot_part = "orders_raw_p2"
+            if part_eid and evidence_map[part_eid].data.get("rows"):
+                hot_part = str(evidence_map[part_eid].data["rows"][0].get("component", hot_part))
             summary = (
-                f"Kafka hot-partition skew concentrated traffic onto orders_raw_p2, growing lag on a single "
+                f"Kafka hot-partition skew concentrated traffic onto {hot_part}, growing lag on a single "
                 f"partition and breaching downstream freshness SLA ({e_str})."
             )
             root_cause = (
-                f"Hot-key partition skew on orders_raw partition 2 (orders_raw_p2) overloaded single-partition consumption "
-                f"while partitions 0, 1, and 3 remained near zero ({_fmt_eids([x for x in [part_eid, kfk_log] if x])})."
+                f"Hot-key partition skew on {hot_part} overloaded single-partition consumption "
+                f"while sibling partitions remained near zero ({_fmt_eids([x for x in [part_eid, kfk_log] if x])})."
             )
             why = (
-                f"Starting around {onset_ts}, hot-key skew overloaded orders_raw_p2 ({_fmt_eids([x for x in [part_eid, kfk_log] if x])}), "
+                f"Starting around {onset_ts}, hot-key skew overloaded {hot_part} ({_fmt_eids([x for x in [part_eid, kfk_log] if x])}), "
                 f"driving orders_raw and downstream mart_revenue_daily freshness_lag_sec past the 600s SLA ({_fmt_eids([x for x in [fresh_eid, lin_eid] if x])})."
             )
             if part_eid:
@@ -499,6 +507,12 @@ def build_diagnosis(inv: InvestigationResult) -> Diagnosis:
         recommended_actions=actions,
         mode=inv.mode,
         total_tool_calls=inv.total_tool_calls,
+        llm_tokens_in=inv.tokens_in,
+        llm_tokens_out=inv.tokens_out,
+        llm_cost_usd=inv.cost_usd,
+        llm_runtime_sec=inv.runtime_sec,
+        fallback_reason=inv.fallback_reason,
+        security_findings=inv.security_findings,
         generated_at=_utc_now_iso(),
     )
     validate_citations(diag, valid_ids)

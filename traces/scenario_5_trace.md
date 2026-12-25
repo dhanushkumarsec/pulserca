@@ -1,9 +1,10 @@
 # PulseRCA Reasoning Trace — Scenario 5: Warehouse Resource Contention
 
 - **Incident ID:** `INC-S5-202612181100`
-- **Investigation Mode:** `deterministic`
-- **Total Tool Calls:** `20`
-- **Audit Verification:** `20 audited entries, 0 writes performed`
+- **Gate State:** `AWAITING_APPROVAL`
+- **Investigation Mode:** `offline`
+- **Total Tool Calls:** `21`
+- **Audit Verification:** `21 hash-chained entries, 0 writes performed, chain_valid=True`
 - **Final Diagnosis:** `infra_resource` on `warehouse` — Confidence **1.00 (High)**
 
 ## 1. Stage A Signals
@@ -87,30 +88,31 @@
 ## 3. Tool Calls & Evidence Results
 | Step | Evidence ID | Tool | Arguments | Duration (ms) | Result Summary |
 |---|---|---|---|---|---|
-| 1 | `E1` | `get_lineage` | `{"node":"mart_revenue_daily","direction":"both","depth":7}` | 1.322 | Lineage for mart_revenue_daily (both, depth=7): upstream=['build_revenue_mart', 'fct_orders', 'warehouse', 'transform_orders', 'stg_orders', 'ingest_orders', 'orders_raw', 'source_api'], downstream=[]. |
-| 2 | `E2` | `list_changes` | `{"start":"2026-12-17T08:10:00Z","end":"2026-12-18T11:00:00Z"}` | 0.658 | Found 3 change_events in [2026-12-17T08:10:00Z, 2026-12-18T11:00:00Z]. |
-| 3 | `E3` | `get_schema_history` | `{"table":"*","start":"2026-12-17T08:10:00Z","end":"2026-12-18T11:00:00Z"}` | 0.508 | Found 0 schema_history events for table='*' in [2026-12-17T08:10:00Z, 2026-12-18T11:00:00Z]. |
-| 4 | `E4` | `get_job_runs` | `{"job":"*","start":"2026-12-18T07:25:00Z","end":"2026-12-18T11:00:00Z"}` | 8.8 | Found 70 job_runs for job='*' (0 failures) in [2026-12-18T07:25:00Z, 2026-12-18T11:00:00Z]. |
-| 5 | `E5` | `compare_to_baseline` | `{"component":"warehouse","metric":"warehouse_cpu_pct","window":"180m"}` | 43.139 | warehouse.warehouse_cpu_pct over last 180m: current_mean=92.4856 vs baseline_median=45.0643 (z=13.3, +105.5%). |
-| 6 | `E6` | `compare_to_baseline` | `{"component":"warehouse","metric":"query_queue_depth","window":"180m"}` | 44.887 | warehouse.query_queue_depth over last 180m: current_mean=26.4862 vs baseline_median=2.0 (z=16.52, +1044.8%). |
-| 7 | `E7` | `compare_to_baseline` | `{"component":"sync_inventory","metric":"job_duration_sec","window":"180m"}` | 47.821 | sync_inventory.job_duration_sec over last 180m: current_mean=114.2682 vs baseline_median=33.3045 (z=39.24, +242.9%). |
-| 8 | `E8` | `run_select` | `{"sql":"SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T08:10:00Z' GROUP BY component ORDER BY avg_lag DESC"}` | 91.903 | Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']). |
-| 9 | `E9` | `compare_to_baseline` | `{"component":"source_api","metric":"row_count","window":"180m"}` | 45.715 | source_api.row_count over last 180m: current_mean=1258.2105 vs baseline_median=1316.4256 (z=-0.37, -3.9%). |
-| 10 | `E10` | `compare_to_baseline` | `{"component":"stg_orders","metric":"null_rate_customer_id","window":"180m"}` | 36.765 | stg_orders.null_rate_customer_id over last 180m: current_mean=0.004 vs baseline_median=0.004 (z=-0.01, +0.9%). |
-| 11 | `E11` | `compare_to_baseline` | `{"component":"fct_orders","metric":"duplicate_rate","window":"180m"}` | 38.509 | fct_orders.duplicate_rate over last 180m: current_mean=0.0021 vs baseline_median=0.002 (z=0.07, +2.9%). |
-| 12 | `E12` | `compare_to_baseline` | `{"component":"mart_revenue_daily","metric":"revenue_usd","window":"180m"}` | 37.739 | mart_revenue_daily.revenue_usd over last 180m: current_mean=59948.6115 vs baseline_median=62746.0767 (z=-0.37, -4.2%). |
-| 13 | `E13` | `compare_to_baseline` | `{"component":"orders_raw","metric":"freshness_lag_sec","window":"180m"}` | 43.431 | orders_raw.freshness_lag_sec over last 180m: current_mean=30.1457 vs baseline_median=30.7295 (z=-0.2, -1.6%). |
-| 14 | `E14` | `search_logs` | `{"component":"source_api","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.35 | Found 0 log entries for component='source_api' (query='', level=ANY). |
-| 15 | `E15` | `search_logs` | `{"component":"orders_raw","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 0.858 | Found 0 log entries for component='orders_raw' (query='', level=ANY). |
-| 16 | `E16` | `search_logs` | `{"component":"stg_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.004 | Found 0 log entries for component='stg_orders' (query='', level=ANY). |
-| 17 | `E17` | `search_logs` | `{"component":"transform_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.479 | Found 8 log entries for component='transform_orders' (query='', level=ANY). |
-| 18 | `E18` | `search_logs` | `{"component":"fct_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 0.895 | Found 0 log entries for component='fct_orders' (query='', level=ANY). |
-| 19 | `E19` | `search_logs` | `{"component":"warehouse","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.028 | Found 5 log entries for component='warehouse' (query='', level=ANY). |
-| 20 | `E20` | `search_logs` | `{"component":"ingest_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.03 | Found 3 log entries for component='ingest_orders' (query='', level=ANY). |
+| 1 | `E1` | `get_lineage` | `{"node":"mart_revenue_daily","direction":"both","depth":7}` | 0.846 | Lineage for mart_revenue_daily (both, depth=7): upstream=['build_revenue_mart', 'fct_orders', 'warehouse', 'transform_orders', 'stg_orders', 'ingest_orders', 'orders_raw', 'source_api'], downstream=[]. |
+| 2 | `E2` | `list_changes` | `{"start":"2026-12-17T08:10:00Z","end":"2026-12-18T11:00:00Z"}` | 0.652 | Found 3 change_events in [2026-12-17T08:10:00Z, 2026-12-18T11:00:00Z]. |
+| 3 | `E3` | `get_schema_history` | `{"table":"*","start":"2026-12-17T08:10:00Z","end":"2026-12-18T11:00:00Z"}` | 0.466 | Found 0 schema_history events for table='*' in [2026-12-17T08:10:00Z, 2026-12-18T11:00:00Z]. |
+| 4 | `E4` | `get_job_runs` | `{"job":"*","start":"2026-12-18T07:25:00Z","end":"2026-12-18T11:00:00Z"}` | 1.583 | Found 70 job_runs for job='*' (0 failures) in [2026-12-18T07:25:00Z, 2026-12-18T11:00:00Z]. |
+| 5 | `E5` | `compare_to_baseline` | `{"component":"warehouse","metric":"warehouse_cpu_pct","window":"180m"}` | 31.584 | warehouse.warehouse_cpu_pct over last 180m: current_mean=92.4856 vs baseline_median=45.0643 (z=13.3, +105.5%). |
+| 6 | `E6` | `compare_to_baseline` | `{"component":"warehouse","metric":"query_queue_depth","window":"180m"}` | 35.37 | warehouse.query_queue_depth over last 180m: current_mean=26.4862 vs baseline_median=2.0 (z=16.52, +1044.8%). |
+| 7 | `E7` | `compare_to_baseline` | `{"component":"sync_inventory","metric":"job_duration_sec","window":"180m"}` | 32.648 | sync_inventory.job_duration_sec over last 180m: current_mean=114.2682 vs baseline_median=33.3045 (z=39.24, +242.9%). |
+| 8 | `E8` | `run_select` | `{"sql":"SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T08:10:00Z' GROUP BY component ORDER BY avg_lag DESC"}` | 77.023 | Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']). |
+| 9 | `E9` | `compare_to_baseline` | `{"component":"source_api","metric":"row_count","window":"180m"}` | 35.19 | source_api.row_count over last 180m: current_mean=1258.2105 vs baseline_median=1316.4256 (z=-0.37, -3.9%). |
+| 10 | `E10` | `compare_to_baseline` | `{"component":"stg_orders","metric":"null_rate_customer_id","window":"180m"}` | 37.275 | stg_orders.null_rate_customer_id over last 180m: current_mean=0.004 vs baseline_median=0.004 (z=-0.01, +0.9%). |
+| 11 | `E11` | `compare_to_baseline` | `{"component":"fct_orders","metric":"duplicate_rate","window":"180m"}` | 44.756 | fct_orders.duplicate_rate over last 180m: current_mean=0.0021 vs baseline_median=0.002 (z=0.07, +2.9%). |
+| 12 | `E12` | `compare_to_baseline` | `{"component":"mart_revenue_daily","metric":"revenue_usd","window":"180m"}` | 43.015 | mart_revenue_daily.revenue_usd over last 180m: current_mean=59948.6115 vs baseline_median=62746.0767 (z=-0.37, -4.2%). |
+| 13 | `E13` | `compare_to_baseline` | `{"component":"orders_raw","metric":"freshness_lag_sec","window":"180m"}` | 31.542 | orders_raw.freshness_lag_sec over last 180m: current_mean=30.1457 vs baseline_median=30.7295 (z=-0.2, -1.6%). |
+| 14 | `E14` | `search_logs` | `{"component":"source_api","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.118 | Found 0 log entries for component='source_api' (query='', level=ANY). |
+| 15 | `E15` | `search_logs` | `{"component":"orders_raw","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.036 | Found 0 log entries for component='orders_raw' (query='', level=ANY). |
+| 16 | `E16` | `search_logs` | `{"component":"stg_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.215 | Found 0 log entries for component='stg_orders' (query='', level=ANY). |
+| 17 | `E17` | `search_logs` | `{"component":"transform_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.218 | Found 8 log entries for component='transform_orders' (query='', level=ANY). |
+| 18 | `E18` | `search_logs` | `{"component":"fct_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 0.817 | Found 0 log entries for component='fct_orders' (query='', level=ANY). |
+| 19 | `E19` | `search_logs` | `{"component":"warehouse","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.372 | Found 5 log entries for component='warehouse' (query='', level=ANY). |
+| 20 | `E20` | `search_logs` | `{"component":"ingest_orders","query":"","start":"2026-12-18T07:55:00Z","end":"2026-12-18T11:00:00Z","limit":15}` | 1.54 | Found 3 log entries for component='ingest_orders' (query='', level=ANY). |
 
-## 4. Final Diagnosis
+## 4. Final Diagnosis & Stage D Recommendations
 - **Summary:** Shared warehouse resource contention (CPU ~96%, high queue depth) slowed jobs across both orders and unrelated sibling pipelines ([E19], [E2], [E5], [E6], [E7]).
 - **Root Cause:** Ad-hoc query storm saturated shared warehouse compute, spiking CPU and query queue depth and degrading job_duration_sec across unrelated jobs ([E5], [E6], [E7], [E19]).
 - **Where:** `warehouse` (`warehouse -> build_revenue_mart -> mart_revenue_daily`)
 - **Why:** At 2026-12-18T08:08:00Z, heavy ad-hoc queries queued on the shared warehouse ([E2], [E19]), driving CPU to ~96% and queue depth >25 ([E5], [E6]), slowing orders jobs and unrelated sibling sync_inventory alike ([E7], [E4]).
 - **Confidence Rationale:** Rubric=1.00 (sources=0.35 [3 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High).
+- **Proposed Actions:** 2 ranked advisory action(s) (0 executed)

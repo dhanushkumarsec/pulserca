@@ -1,0 +1,421 @@
+{
+  "incident_id": "INC-S6-202612181100",
+  "gate_state": "AWAITING_APPROVAL",
+  "gate_history": [
+    {
+      "from_state": null,
+      "to_state": "DETECTED",
+      "timestamp": "2026-12-25T10:57:17Z",
+      "actor": "pulserca.detector",
+      "note": "Incident detected in Stage A."
+    },
+    {
+      "from_state": "DETECTED",
+      "to_state": "INVESTIGATED",
+      "timestamp": "2026-12-25T10:57:18Z",
+      "actor": "pulserca.investigator",
+      "note": "mode=offline"
+    },
+    {
+      "from_state": "INVESTIGATED",
+      "to_state": "DIAGNOSED",
+      "timestamp": "2026-12-25T10:57:18Z",
+      "actor": "pulserca.diagnoser",
+      "note": "confidence=0.32"
+    },
+    {
+      "from_state": "DIAGNOSED",
+      "to_state": "RECOMMENDED",
+      "timestamp": "2026-12-25T10:57:18Z",
+      "actor": "pulserca.recommender",
+      "note": "2 ranked advisory action(s) generated."
+    },
+    {
+      "from_state": "RECOMMENDED",
+      "to_state": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-25T10:57:18Z",
+      "actor": "pulserca.orchestrator",
+      "note": "Automated workflow stopped at human approval gate; 0 writes performed."
+    }
+  ],
+  "executive_summary": {
+    "what": "Ambiguous: competing unrefuted hypotheses remain open \u2014 minor config change on transform_orders and mild oscillating consumer lag on orders_raw ([E13], [E15], [E2], [E8]).",
+    "where": "orders_raw",
+    "lineage_path": [
+      "orders_raw",
+      "ingest_orders",
+      "stg_orders",
+      "transform_orders"
+    ],
+    "why": "Around 2026-12-18T08:41:00Z, overlapping weak signals appeared without strong multi-modal confirmation or SLA failure ([E13], [E15], [E2], [E8]); additional telemetry is needed.",
+    "summary": "Inconclusive incident with overlapping weak signals across orders_raw and transform_orders; evidence is insufficient to confirm a single root cause ([E13], [E15], [E2], [E8])."
+  },
+  "diagnosis": {
+    "incident_id": "INC-S6-202612181100",
+    "scenario_id": 6,
+    "summary": "Inconclusive incident with overlapping weak signals across orders_raw and transform_orders; evidence is insufficient to confirm a single root cause ([E13], [E15], [E2], [E8]).",
+    "root_cause": "Ambiguous: competing unrefuted hypotheses remain open \u2014 minor config change on transform_orders and mild oscillating consumer lag on orders_raw ([E13], [E15], [E2], [E8]).",
+    "category": "ambiguous",
+    "estimated_onset_ts": "2026-12-18T08:41:00Z",
+    "where_component": "orders_raw",
+    "lineage_path": [
+      "orders_raw",
+      "ingest_orders",
+      "stg_orders",
+      "transform_orders"
+    ],
+    "why": "Around 2026-12-18T08:41:00Z, overlapping weak signals appeared without strong multi-modal confirmation or SLA failure ([E13], [E15], [E2], [E8]); additional telemetry is needed.",
+    "causal_chain": [
+      {
+        "ts": "2026-12-18T08:41:00Z",
+        "component": "transform_orders",
+        "event": "Weak unconfirmed signal: Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "evidence_id": "E2"
+      },
+      {
+        "ts": "2026-12-18T08:41:00Z",
+        "component": "orders_raw",
+        "event": "Weak unconfirmed signal: Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "evidence_id": "E13"
+      }
+    ],
+    "blast_radius": [
+      "ingest_orders",
+      "stg_orders",
+      "transform_orders",
+      "fct_orders",
+      "build_revenue_mart",
+      "mart_revenue_daily"
+    ],
+    "confidence": 0.32,
+    "confidence_label": "Low",
+    "confidence_rationale": "Rubric=0.32 (sources=0.35 [3 modalities], temporal=0.05, refuted=0.15 [3/4], mechanism=0.05; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.28) -> 0.32 (Low).",
+    "rubric_breakdown": {
+      "independent_sources_score": 0.35,
+      "temporal_alignment_score": 0.05,
+      "alternatives_refuted_score": 0.15,
+      "mechanism_explained_score": 0.05,
+      "contradiction_penalty": 0.0,
+      "single_source_penalty": 0.0,
+      "competing_hypotheses_penalty": 0.28,
+      "raw_rubric_score": 0.32,
+      "llm_confidence": null,
+      "capped_by_unrefuted_alternative": false,
+      "final_confidence": 0.32,
+      "rationale": "Rubric=0.32 (sources=0.35 [3 modalities], temporal=0.05, refuted=0.15 [3/4], mechanism=0.05; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.28) -> 0.32 (Low)."
+    },
+    "evidence": [
+      {
+        "evidence_id": "E13",
+        "source": "baseline_comparison:orders_raw.freshness_lag_sec",
+        "finding": "orders_raw.freshness_lag_sec over last 180m: current_mean=70.2948 vs baseline_median=30.4959 (z=12.91, +129.8%).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E15",
+        "source": "logs:orders_raw",
+        "finding": "Found 3 log entries for component='orders_raw' (query='', level=ANY).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E8",
+        "source": "sqlite:run_select",
+        "finding": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E2",
+        "source": "change_events:all",
+        "finding": "Found 3 change_events in [2026-12-17T08:41:00Z, 2026-12-18T11:00:00Z].",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E1",
+        "source": "lineage:transform_orders",
+        "finding": "Lineage for transform_orders (both, depth=7): upstream=['stg_orders', 'warehouse', 'ingest_orders', 'orders_raw', 'source_api'], downstream=['fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+        "relation": "context"
+      },
+      {
+        "evidence_id": "E7",
+        "source": "baseline_comparison:sync_inventory.job_duration_sec",
+        "finding": "sync_inventory.job_duration_sec over last 180m: current_mean=33.063 vs baseline_median=33.3876 (z=-0.16, -1.0%).",
+        "relation": "context"
+      }
+    ],
+    "hypotheses_ruled_out": [
+      {
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "reason": "stg_orders.null_rate_customer_id=0.004 (z=-0.19), recent_schema_changes=0",
+        "evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "reason": "source_api.row_count pct_change=-4.2% (z=-0.4), job_failures=0",
+        "evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "reason": "warehouse_cpu=58.4% (z=3.85), queue_depth=2.2, sibling_dur_z=-0.16",
+        "evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "ranked_hypotheses": [
+      {
+        "rank": 1,
+        "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "category": "kafka_skew",
+        "target_component": "orders_raw",
+        "status": "open",
+        "score": 0.59,
+        "supporting_evidence_ids": [
+          "E13",
+          "E15",
+          "E8"
+        ],
+        "contradicting_evidence_ids": []
+      },
+      {
+        "rank": 2,
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "target_component": "transform_orders",
+        "status": "open",
+        "score": 0.19,
+        "supporting_evidence_ids": [
+          "E2"
+        ],
+        "contradicting_evidence_ids": [
+          "E11",
+          "E4"
+        ]
+      },
+      {
+        "rank": 3,
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "rank": 4,
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "rank": 5,
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "target_component": "warehouse",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "unknowns": [
+      "Whether config cfg-882 on transform_orders caused latency variance or coincided with Kafka consumer rebalance.",
+      "Partition-level consumer offset commit timings at sub-minute granularity."
+    ],
+    "recommended_actions": [
+      "Monitor orders_raw consumer group stability and transform_orders latency for 30 minutes before rolling back cfg-882.",
+      "Inspect broker-level consumer rebalance logs (read-only) to separate transient jitter from config impact."
+    ],
+    "mode": "offline",
+    "total_tool_calls": 20,
+    "llm_tokens_in": 0,
+    "llm_tokens_out": 0,
+    "llm_cost_usd": 0.0,
+    "llm_runtime_sec": 0.589,
+    "fallback_reason": null,
+    "security_findings": [],
+    "generated_at": "2026-12-25T10:57:18Z"
+  },
+  "remediation_plan": {
+    "incident_id": "INC-S6-202612181100",
+    "diagnosis_ref": {
+      "root_cause": "Ambiguous: competing unrefuted hypotheses remain open \u2014 minor config change on transform_orders and mild oscillating consumer lag on orders_raw ([E13], [E15], [E2], [E8]).",
+      "category": "ambiguous",
+      "where_component": "orders_raw",
+      "confidence": 0.32,
+      "confidence_label": "Low"
+    },
+    "actions": [
+      {
+        "id": "ACT-001",
+        "rank": 1,
+        "title": "Collect broker rebalance & micro-batch telemetry before taking action",
+        "description": "Inspect Kafka broker consumer rebalance logs for orders_raw and worker memory telemetry for transform_orders cfg-882 to disambiguate the overlapping weak signals (E13, E15, E8, E2).",
+        "type": "gather_more_evidence",
+        "risk_level": "Low",
+        "risk_rationale": "Strictly read-only diagnostic collection; zero impact on pipeline execution.",
+        "impact": {
+          "affected_assets": [
+            "orders_raw",
+            "transform_orders"
+          ],
+          "downstream_blast_radius": [
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Resolves ambiguity without risking unnecessary config rollback.",
+          "estimated_downtime": "None (read-only diagnostics)"
+        },
+        "preconditions": [
+          {
+            "name": "competing_hypotheses_open",
+            "description": "Verify unresolved competing hypotheses remain open.",
+            "status": "pass",
+            "verification_detail": "Diagnosis confidence=0.32 (Low).",
+            "evidence_ids": [
+              "E13",
+              "E15"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "job_duration_sec",
+          "component": "transform_orders",
+          "baseline_value": 77.7387,
+          "success_threshold": "Obtain decisive disconfirming evidence to raise confidence >= 0.75 before proposing corrective changes.",
+          "observation_window": "30m",
+          "verifier_role": "oncall-triage"
+        },
+        "rollback_plan": {
+          "steps": [
+            "No system changes performed; read-only investigation step."
+          ],
+          "trigger_conditions": [
+            "transform_orders.job_duration_sec worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "oncall-triage",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "20m read-only triage",
+        "suggested_owner": "oncall-triage",
+        "supporting_evidence_ids": [
+          "E13",
+          "E15",
+          "E2",
+          "E8"
+        ],
+        "confidence": 0.32
+      },
+      {
+        "id": "ACT-002",
+        "rank": 2,
+        "title": "Observe orders_raw lag and transform_orders latency for 30 minutes",
+        "description": "Continue passive monitoring of transform_orders.job_duration_sec and mart_revenue_daily freshness before proposing any config change (E13, E15, E8, E2).",
+        "type": "monitor_only",
+        "risk_level": "Low",
+        "risk_rationale": "Passive observation avoids unnecessary churn while signals remain below critical SLA.",
+        "impact": {
+          "affected_assets": [
+            "orders_raw",
+            "transform_orders"
+          ],
+          "downstream_blast_radius": [
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Maintains current SLA visibility without operational disruption.",
+          "estimated_downtime": "None"
+        },
+        "preconditions": [
+          {
+            "name": "no_critical_sla_failure",
+            "description": "Verify zero hard job failures in the last 60 minutes.",
+            "status": "pass",
+            "verification_detail": "Observed 0 failed job runs across 20 runs.",
+            "evidence_ids": [
+              "E21"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "job_duration_sec",
+          "component": "transform_orders",
+          "baseline_value": 77.7387,
+          "success_threshold": "Observe transform_orders.job_duration_sec over 30m; escalate only if z-score exceeds 4.0 or freshness_lag_sec > 600s (baseline=77.74).",
+          "observation_window": "30m",
+          "verifier_role": "oncall-triage"
+        },
+        "rollback_plan": {
+          "steps": [
+            "No system changes performed; escalate immediately to incident commander if anomaly worsens."
+          ],
+          "trigger_conditions": [
+            "transform_orders.job_duration_sec worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "oncall-triage",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "15-30m observation",
+        "suggested_owner": "oncall-triage",
+        "supporting_evidence_ids": [
+          "E13",
+          "E15",
+          "E2",
+          "E8"
+        ],
+        "confidence": 0.32
+      }
+    ],
+    "no_corrective_action_reason": "Diagnosis confidence is 0.32 (Low) with competing unrefuted hypotheses (E13, E15, E8, E2). No corrective mutation is proposed to avoid destabilizing a healthy pipeline component based on inconclusive evidence.",
+    "generated_at": "2026-12-25T10:57:18Z"
+  },
+  "audit_summary": {
+    "mode": "offline",
+    "total_tool_calls": 21,
+    "writes_performed": 0,
+    "db_sha256_before": "623b36069087a92ce6c17c7fa533d4af8b403b0f99f8733c030ac74c43c14358",
+    "db_sha256_after": "623b36069087a92ce6c17c7fa533d4af8b403b0f99f8733c030ac74c43c14358",
+    "checksum_unchanged": true
+  },
+  "approval_block": {
+    "options": [
+      "Approve",
+      "Reject",
+      "Request more investigation"
+    ],
+    "approver": null,
+    "timestamp": null,
+    "comment": null
+  }
+}

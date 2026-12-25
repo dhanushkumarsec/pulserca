@@ -87,11 +87,17 @@ class InvestigationResult(BaseModel):
     """Output of Stage B passed into Stage C."""
 
     incident: Incident
-    mode: Literal["claude", "deterministic"]
+    mode: Literal["claude", "deterministic", "llm", "offline"]
     hypotheses: list[Hypothesis]
     evidence: list[EvidenceRecord]
     trace: list[ToolTraceStep]
     total_tool_calls: int
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cost_usd: float = 0.0
+    runtime_sec: float = 0.0
+    fallback_reason: str | None = None
+    security_findings: list[str] = Field(default_factory=list)
     llm_summary: str | None = None
     llm_root_cause: str | None = None
     llm_category: str | None = None
@@ -182,6 +188,142 @@ class Diagnosis(BaseModel):
     ranked_hypotheses: list[RankedHypothesis]
     unknowns: list[str]
     recommended_actions: list[str]
-    mode: Literal["claude", "deterministic"]
+    mode: Literal["claude", "deterministic", "llm", "offline"]
     total_tool_calls: int
+    llm_tokens_in: int = 0
+    llm_tokens_out: int = 0
+    llm_cost_usd: float = 0.0
+    llm_runtime_sec: float = 0.0
+    fallback_reason: str | None = None
+    security_findings: list[str] = Field(default_factory=list)
     generated_at: str
+
+
+ActionCatalogType = Literal[
+    "rollback_deploy",
+    "revert_config_change",
+    "restore_or_remap_schema",
+    "rebalance_or_repartition_consumers",
+    "scale_or_throttle_warehouse_resources",
+    "escalate_to_upstream_owner_and_backfill",
+    "deduplicate_and_backfill_downstream",
+    "pause_downstream_jobs_and_notify",
+    "monitor_only",
+    "gather_more_evidence",
+]
+
+
+class PreconditionCheck(BaseModel):
+    """Read-only verified precondition for a proposed remediation action."""
+
+    name: str
+    description: str
+    status: Literal["pass", "fail", "unknown"]
+    verification_detail: str
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class ActionImpact(BaseModel):
+    """Blast radius and operational impact of a proposed action."""
+
+    affected_assets: list[str]
+    downstream_blast_radius: list[str]
+    expected_business_effect: str
+    estimated_downtime: str
+
+
+class ValidationApproach(BaseModel):
+    """Concrete post-change validation rule derived from measured baseline."""
+
+    metric: str
+    component: str
+    baseline_value: float
+    success_threshold: str
+    observation_window: str
+    verifier_role: str
+
+
+class RollbackPlan(BaseModel):
+    """Action-specific rollback procedure."""
+
+    steps: list[str]
+    trigger_conditions: list[str]
+    decision_maker: str
+    max_time_to_rollback: str
+
+
+class RemediationAction(BaseModel):
+    """Single ranked remediation recommendation (advisory only)."""
+
+    id: str
+    rank: int
+    title: str
+    description: str
+    type: ActionCatalogType
+    risk_level: Literal["Low", "Medium", "High"]
+    risk_rationale: str
+    impact: ActionImpact
+    preconditions: list[PreconditionCheck]
+    validation_approach: ValidationApproach
+    rollback_plan: RollbackPlan
+    estimated_effort: str
+    suggested_owner: str
+    supporting_evidence_ids: list[str] = Field(default_factory=list)
+    confidence: float = Field(ge=0.0, le=1.0)
+
+
+class DiagnosisRef(BaseModel):
+    """Reference snapshot of the Stage C diagnosis attached to RemediationPlan."""
+
+    root_cause: str
+    category: str
+    where_component: str
+    confidence: float = Field(ge=0.0, le=1.0)
+    confidence_label: Literal["High", "Medium", "Low"]
+
+
+class RemediationPlan(BaseModel):
+    """Stage D validated remediation plan (never executed automatically)."""
+
+    incident_id: str
+    diagnosis_ref: DiagnosisRef
+    actions: list[RemediationAction]
+    no_corrective_action_reason: str | None = None
+    generated_at: str
+
+
+GateStateLiteral = Literal[
+    "DETECTED",
+    "INVESTIGATED",
+    "DIAGNOSED",
+    "RECOMMENDED",
+    "AWAITING_APPROVAL",
+    "APPROVED",
+    "REJECTED",
+    "NEEDS_MORE_INVESTIGATION",
+    "EXPIRED",
+]
+
+
+class GateTransition(BaseModel):
+    """Recorded state transition in the approval gate."""
+
+    from_state: GateStateLiteral | None = None
+    to_state: GateStateLiteral
+    timestamp: str
+    actor: str
+    note: str = ""
+
+
+class HumanDecisionRecord(BaseModel):
+    """Persisted human approval-gate decision (never mutates the platform)."""
+
+    incident_id: str
+    decision: Literal["APPROVED", "REJECTED", "NEEDS_MORE_INVESTIGATION", "EXPIRED"]
+    approver: str
+    timestamp: str
+    comment: str
+    per_action_decisions: dict[str, str] = Field(default_factory=dict)
+    handoff_path: str | None = None
+    gate_history: list[GateTransition] = Field(default_factory=list)
+    writes_to_platform: int = 0

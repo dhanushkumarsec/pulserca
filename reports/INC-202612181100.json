@@ -1,0 +1,231 @@
+{
+  "incident_id": "INC-202612181100",
+  "scenario_id": null,
+  "summary": "Upstream schema drift at source_api renamed 'amount', causing null_rate_amount to spike in stg_orders and mart_revenue_daily revenue to drop ([E10], [E14], [E16], [E2], [E3]).",
+  "root_cause": "Upstream schema drift in source_api broke field 'amount' without downstream contract migration ([E2], [E3], [E14]).",
+  "category": "schema_drift",
+  "estimated_onset_ts": "2026-12-18T08:01:00Z",
+  "where_component": "source_api",
+  "lineage_path": [
+    "source_api",
+    "orders_raw",
+    "ingest_orders",
+    "stg_orders"
+  ],
+  "why": "At 2026-12-18T08:01:00Z, source_api emitted a breaking schema change for 'amount' ([E2], [E3]); stg_orders mapped missing 'amount' to NULL ([E10], [E16]), causing downstream mart_revenue_daily revenue to drop ([E12], [E1]).",
+  "causal_chain": [
+    {
+      "ts": "2026-12-18T08:01:00Z",
+      "component": "source_api",
+      "event": "Schema changed: customer_id -> cust_id",
+      "evidence_id": "E2"
+    },
+    {
+      "ts": "2026-12-18T08:03:00Z",
+      "component": "stg_orders",
+      "event": "null_rate_customer_id spiked to ~99%",
+      "evidence_id": "E10"
+    },
+    {
+      "ts": "2026-12-18T11:00:00Z",
+      "component": "mart_revenue_daily",
+      "event": "Revenue dropped due to NULL join keys",
+      "evidence_id": "E12"
+    }
+  ],
+  "blast_radius": [
+    "orders_raw",
+    "ingest_orders",
+    "stg_orders",
+    "transform_orders",
+    "fct_orders",
+    "build_revenue_mart",
+    "mart_revenue_daily"
+  ],
+  "confidence": 1.0,
+  "confidence_label": "High",
+  "confidence_rationale": "Rubric=1.00 (sources=0.35 [3 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High).",
+  "rubric_breakdown": {
+    "independent_sources_score": 0.35,
+    "temporal_alignment_score": 0.25,
+    "alternatives_refuted_score": 0.2,
+    "mechanism_explained_score": 0.2,
+    "contradiction_penalty": 0.0,
+    "single_source_penalty": 0.0,
+    "competing_hypotheses_penalty": 0.0,
+    "raw_rubric_score": 1.0,
+    "llm_confidence": null,
+    "capped_by_unrefuted_alternative": false,
+    "final_confidence": 1.0,
+    "rationale": "Rubric=1.00 (sources=0.35 [3 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High)."
+  },
+  "evidence": [
+    {
+      "evidence_id": "E10",
+      "source": "baseline_comparison:stg_orders.null_rate_amount",
+      "finding": "stg_orders.null_rate_amount over last 180m: current_mean=0.8245 vs baseline_median=0.002 (z=1336.8, +40326.7%).",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E14",
+      "source": "logs:source_api",
+      "finding": "Found 1 log entries for component='source_api' (query='', level=ANY).",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E16",
+      "source": "logs:stg_orders",
+      "finding": "Found 1 log entries for component='stg_orders' (query='', level=ANY).",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E2",
+      "source": "change_events:all",
+      "finding": "Found 3 change_events in [2026-12-17T08:03:00Z, 2026-12-18T11:00:00Z].",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E3",
+      "source": "schema_history:*",
+      "finding": "Found 1 schema_history events for table='*' in [2026-12-17T08:03:00Z, 2026-12-18T11:00:00Z].",
+      "relation": "supports"
+    },
+    {
+      "evidence_id": "E1",
+      "source": "lineage:stg_orders",
+      "finding": "Lineage for stg_orders (both, depth=7): upstream=['ingest_orders', 'orders_raw', 'warehouse', 'source_api'], downstream=['transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+      "relation": "context"
+    },
+    {
+      "evidence_id": "E7",
+      "source": "baseline_comparison:sync_inventory.job_duration_sec",
+      "finding": "sync_inventory.job_duration_sec over last 180m: current_mean=33.3405 vs baseline_median=33.3462 (z=-0.0, +0.1%).",
+      "relation": "context"
+    }
+  ],
+  "hypotheses_ruled_out": [
+    {
+      "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+      "category": "code_deploy_config",
+      "reason": "fct_orders.duplicate_rate=0.002 (z=-0.03), max_tx_ratio=0.99, deploys=0, configs=0",
+      "evidence_ids": [
+        "E11",
+        "E2",
+        "E4"
+      ]
+    },
+    {
+      "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+      "category": "kafka_skew",
+      "reason": "top_partition=orders_raw_p1 avg_lag=15.3, skew_ratio=1.0x, max_freshness=37.9s",
+      "evidence_ids": [
+        "E13",
+        "E8"
+      ]
+    },
+    {
+      "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+      "category": "upstream_data",
+      "reason": "source_api.row_count pct_change=-4.5% (z=-0.44), job_failures=0",
+      "evidence_ids": [
+        "E9"
+      ]
+    },
+    {
+      "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+      "category": "infra_resource",
+      "reason": "warehouse_cpu=44.7% (z=-0.16), queue_depth=2.3, sibling_dur_z=-0.0",
+      "evidence_ids": [
+        "E5",
+        "E6",
+        "E7"
+      ]
+    }
+  ],
+  "ranked_hypotheses": [
+    {
+      "rank": 1,
+      "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+      "category": "schema_drift",
+      "target_component": "source_api",
+      "status": "supported",
+      "score": 1.0,
+      "supporting_evidence_ids": [
+        "E10",
+        "E14",
+        "E16",
+        "E2",
+        "E3"
+      ],
+      "contradicting_evidence_ids": []
+    },
+    {
+      "rank": 2,
+      "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+      "category": "upstream_data",
+      "target_component": "source_api",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E9"
+      ]
+    },
+    {
+      "rank": 3,
+      "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+      "category": "kafka_skew",
+      "target_component": "orders_raw",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E13",
+        "E8"
+      ]
+    },
+    {
+      "rank": 4,
+      "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+      "category": "code_deploy_config",
+      "target_component": "transform_orders",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E11",
+        "E2",
+        "E4"
+      ]
+    },
+    {
+      "rank": 5,
+      "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+      "category": "infra_resource",
+      "target_component": "warehouse",
+      "status": "refuted",
+      "score": 0.0,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "E5",
+        "E6",
+        "E7"
+      ]
+    }
+  ],
+  "unknowns": [],
+  "recommended_actions": [
+    "Update ingest_orders / stg_orders schema mapping to coalesce 'cust_id' and 'customer_id'.",
+    "Add schema contract validation gate on orders_raw before stg_orders load.",
+    "Backfill affected stg_orders, fct_orders, and mart_revenue_daily partitions once mapping is fixed."
+  ],
+  "mode": "offline",
+  "total_tool_calls": 20,
+  "llm_tokens_in": 0,
+  "llm_tokens_out": 0,
+  "llm_cost_usd": 0.0,
+  "llm_runtime_sec": 0.568,
+  "fallback_reason": null,
+  "security_findings": [],
+  "generated_at": "2026-12-25T10:57:22Z"
+}

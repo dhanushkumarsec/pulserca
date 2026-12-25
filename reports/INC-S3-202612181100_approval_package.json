@@ -1,0 +1,423 @@
+{
+  "incident_id": "INC-S3-202612181100",
+  "gate_state": "AWAITING_APPROVAL",
+  "gate_history": [
+    {
+      "from_state": null,
+      "to_state": "DETECTED",
+      "timestamp": "2026-12-25T10:57:11Z",
+      "actor": "pulserca.detector",
+      "note": "Incident detected in Stage A."
+    },
+    {
+      "from_state": "DETECTED",
+      "to_state": "INVESTIGATED",
+      "timestamp": "2026-12-25T10:57:12Z",
+      "actor": "pulserca.investigator",
+      "note": "mode=offline"
+    },
+    {
+      "from_state": "INVESTIGATED",
+      "to_state": "DIAGNOSED",
+      "timestamp": "2026-12-25T10:57:12Z",
+      "actor": "pulserca.diagnoser",
+      "note": "confidence=0.89"
+    },
+    {
+      "from_state": "DIAGNOSED",
+      "to_state": "RECOMMENDED",
+      "timestamp": "2026-12-25T10:57:12Z",
+      "actor": "pulserca.recommender",
+      "note": "2 ranked advisory action(s) generated."
+    },
+    {
+      "from_state": "RECOMMENDED",
+      "to_state": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-25T10:57:12Z",
+      "actor": "pulserca.orchestrator",
+      "note": "Automated workflow stopped at human approval gate; 0 writes performed."
+    }
+  ],
+  "executive_summary": {
+    "what": "Hot-key partition skew on orders_raw_p2 overloaded single-partition consumption while sibling partitions remained near zero ([E8], [E15]).",
+    "where": "orders_raw",
+    "lineage_path": [
+      "orders_raw"
+    ],
+    "why": "Starting around 2026-12-18T07:45:00Z, hot-key skew overloaded orders_raw_p2 ([E8], [E15]), driving orders_raw and downstream mart_revenue_daily freshness_lag_sec past the 600s SLA ([E13], [E1]).",
+    "summary": "Kafka hot-partition skew concentrated traffic onto orders_raw_p2, growing lag on a single partition and breaching downstream freshness SLA ([E13], [E15], [E8])."
+  },
+  "diagnosis": {
+    "incident_id": "INC-S3-202612181100",
+    "scenario_id": 3,
+    "summary": "Kafka hot-partition skew concentrated traffic onto orders_raw_p2, growing lag on a single partition and breaching downstream freshness SLA ([E13], [E15], [E8]).",
+    "root_cause": "Hot-key partition skew on orders_raw_p2 overloaded single-partition consumption while sibling partitions remained near zero ([E8], [E15]).",
+    "category": "kafka_skew",
+    "estimated_onset_ts": "2026-12-18T07:45:00Z",
+    "where_component": "orders_raw",
+    "lineage_path": [
+      "orders_raw"
+    ],
+    "why": "Starting around 2026-12-18T07:45:00Z, hot-key skew overloaded orders_raw_p2 ([E8], [E15]), driving orders_raw and downstream mart_revenue_daily freshness_lag_sec past the 600s SLA ([E13], [E1]).",
+    "causal_chain": [
+      {
+        "ts": "2026-12-18T07:45:00Z",
+        "component": "orders_raw",
+        "event": "Partition 2 lag diverged while p0/p1/p3 stayed flat",
+        "evidence_id": "E8"
+      },
+      {
+        "ts": "2026-12-18T11:00:00Z",
+        "component": "mart_revenue_daily",
+        "event": "Freshness SLA (>600s) breached downstream",
+        "evidence_id": "E13"
+      }
+    ],
+    "blast_radius": [
+      "ingest_orders",
+      "stg_orders",
+      "transform_orders",
+      "fct_orders",
+      "build_revenue_mart",
+      "mart_revenue_daily"
+    ],
+    "confidence": 0.89,
+    "confidence_label": "High",
+    "confidence_rationale": "Rubric=0.89 (sources=0.24 [2 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 0.89 (High).",
+    "rubric_breakdown": {
+      "independent_sources_score": 0.24,
+      "temporal_alignment_score": 0.25,
+      "alternatives_refuted_score": 0.2,
+      "mechanism_explained_score": 0.2,
+      "contradiction_penalty": 0.0,
+      "single_source_penalty": 0.0,
+      "competing_hypotheses_penalty": 0.0,
+      "raw_rubric_score": 0.89,
+      "llm_confidence": null,
+      "capped_by_unrefuted_alternative": false,
+      "final_confidence": 0.89,
+      "rationale": "Rubric=0.89 (sources=0.24 [2 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 0.89 (High)."
+    },
+    "evidence": [
+      {
+        "evidence_id": "E13",
+        "source": "baseline_comparison:orders_raw.freshness_lag_sec",
+        "finding": "orders_raw.freshness_lag_sec over last 180m: current_mean=852.9806 vs baseline_median=30.5287 (z=257.5, +2704.3%).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E15",
+        "source": "logs:orders_raw",
+        "finding": "Found 5 log entries for component='orders_raw' (query='', level=ANY).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E8",
+        "source": "sqlite:run_select",
+        "finding": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E1",
+        "source": "lineage:orders_raw",
+        "finding": "Lineage for orders_raw (both, depth=7): upstream=['source_api'], downstream=['orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+        "relation": "context"
+      },
+      {
+        "evidence_id": "E7",
+        "source": "baseline_comparison:sync_inventory.job_duration_sec",
+        "finding": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0342 vs baseline_median=33.3606 (z=-0.16, -1.0%).",
+        "relation": "context"
+      }
+    ],
+    "hypotheses_ruled_out": [
+      {
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "reason": "stg_orders.null_rate_customer_id=0.004 (z=0.12), recent_schema_changes=0",
+        "evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "reason": "fct_orders.duplicate_rate=0.002 (z=-0.04), max_tx_ratio=1.00, deploys=0, configs=0",
+        "evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      },
+      {
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "reason": "source_api.row_count pct_change=-4.3% (z=-0.39), job_failures=0",
+        "evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "reason": "warehouse_cpu=44.2% (z=-0.29), queue_depth=2.3, sibling_dur_z=-0.16",
+        "evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "ranked_hypotheses": [
+      {
+        "rank": 1,
+        "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "category": "kafka_skew",
+        "target_component": "orders_raw",
+        "status": "supported",
+        "score": 0.89,
+        "supporting_evidence_ids": [
+          "E13",
+          "E15",
+          "E8"
+        ],
+        "contradicting_evidence_ids": []
+      },
+      {
+        "rank": 2,
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "rank": 3,
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E10",
+          "E3"
+        ]
+      },
+      {
+        "rank": 4,
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "target_component": "transform_orders",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      },
+      {
+        "rank": 5,
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "target_component": "warehouse",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "unknowns": [],
+    "recommended_actions": [
+      "Inspect producer partitioning key (hot merchant_id) and add composite/salted partition key.",
+      "Temporarily increase orders_raw partition count or isolate high-volume merchant traffic."
+    ],
+    "mode": "offline",
+    "total_tool_calls": 20,
+    "llm_tokens_in": 0,
+    "llm_tokens_out": 0,
+    "llm_cost_usd": 0.0,
+    "llm_runtime_sec": 0.571,
+    "fallback_reason": null,
+    "security_findings": [],
+    "generated_at": "2026-12-25T10:57:12Z"
+  },
+  "remediation_plan": {
+    "incident_id": "INC-S3-202612181100",
+    "diagnosis_ref": {
+      "root_cause": "Hot-key partition skew on orders_raw_p2 overloaded single-partition consumption while sibling partitions remained near zero ([E8], [E15]).",
+      "category": "kafka_skew",
+      "where_component": "orders_raw",
+      "confidence": 0.89,
+      "confidence_label": "High"
+    },
+    "actions": [
+      {
+        "id": "ACT-001",
+        "rank": 1,
+        "title": "Salt hot merchant_id partition key and scale orders_raw partitions",
+        "description": "Introduce salted/composite partition keying for hot merchant traffic overloading orders_raw_p2 to drain single-partition backlog and recover freshness SLA (E13, E15, E8).",
+        "type": "rebalance_or_repartition_consumers",
+        "risk_level": "Medium",
+        "risk_rationale": "Partition key salting triggers a brief consumer rebalance and alters per-merchant strict ordering.",
+        "impact": {
+          "affected_assets": [
+            "orders_raw",
+            "orders_raw_p2",
+            "ingest_orders"
+          ],
+          "downstream_blast_radius": [
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Restores end-to-end mart_revenue_daily freshness below 600s SLA.",
+          "estimated_downtime": "1-3m consumer rebalance"
+        },
+        "preconditions": [
+          {
+            "name": "partition_skew_confirmed",
+            "description": "Verify lag is isolated to a hot partition rather than uniform consumer halt.",
+            "status": "pass",
+            "verification_detail": "Partition avg lags: [{'component': 'orders_raw_p2', 'avg_lag': 23100.91, 'max_lag': 46020.2}, {'component': 'orders_raw_p1', 'avg_lag': 16.53, 'max_lag': 23.13}, {'component': 'orders_raw_p0', 'avg_lag': 15.06, 'max_lag': 22.4}, {'component': 'orders_raw_p3', 'avg_lag': 14.98, 'max_lag': 22.11}]",
+            "evidence_ids": [
+              "E8"
+            ]
+          },
+          {
+            "name": "no_critical_sla_failure",
+            "description": "Verify zero hard job failures in the last 60 minutes.",
+            "status": "pass",
+            "verification_detail": "Observed 0 failed job runs across 20 runs.",
+            "evidence_ids": [
+              "E21"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "freshness_lag_sec",
+          "component": "orders_raw",
+          "baseline_value": 30.5287,
+          "success_threshold": "Verify orders_raw.freshness_lag_sec falls below 200 and freshness_lag_sec < 300s (baseline=30.5).",
+          "observation_window": "30m",
+          "verifier_role": "streaming-infra-oncall"
+        },
+        "rollback_plan": {
+          "steps": [
+            "Revert producer partitioner key strategy if salted keys violate downstream ordering invariants.",
+            "Retain consumer concurrency override until lag drains."
+          ],
+          "trigger_conditions": [
+            "orders_raw.freshness_lag_sec worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "streaming-infra-oncall",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "30m",
+        "suggested_owner": "streaming-infra-oncall",
+        "supporting_evidence_ids": [
+          "E13",
+          "E15",
+          "E8"
+        ],
+        "confidence": 0.86
+      },
+      {
+        "id": "ACT-002",
+        "rank": 2,
+        "title": "Track orders_raw_p2 lag drain rate and downstream freshness SLA recovery",
+        "description": "Monitor partition lag parity across orders_raw_p0..p3 until freshness_lag_sec drops below SLA (E13, E15, E8).",
+        "type": "monitor_only",
+        "risk_level": "Low",
+        "risk_rationale": "Read-only confirmation step.",
+        "impact": {
+          "affected_assets": [
+            "orders_raw",
+            "mart_revenue_daily"
+          ],
+          "downstream_blast_radius": [
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Verifies backlog drain without consumer starvation.",
+          "estimated_downtime": "None"
+        },
+        "preconditions": [
+          {
+            "name": "no_critical_sla_failure",
+            "description": "Verify zero hard job failures in the last 60 minutes.",
+            "status": "pass",
+            "verification_detail": "Observed 0 failed job runs across 20 runs.",
+            "evidence_ids": [
+              "E21"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "freshness_lag_sec",
+          "component": "orders_raw",
+          "baseline_value": 30.5287,
+          "success_threshold": "Observe orders_raw.freshness_lag_sec over 30m; escalate only if z-score exceeds 4.0 or freshness_lag_sec > 600s (baseline=30.53).",
+          "observation_window": "30m",
+          "verifier_role": "streaming-infra-oncall"
+        },
+        "rollback_plan": {
+          "steps": [
+            "No system changes performed; escalate immediately to incident commander if anomaly worsens."
+          ],
+          "trigger_conditions": [
+            "orders_raw.freshness_lag_sec worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "oncall-triage",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "15-30m observation",
+        "suggested_owner": "oncall-triage",
+        "supporting_evidence_ids": [
+          "E13",
+          "E15",
+          "E8"
+        ],
+        "confidence": 0.84
+      }
+    ],
+    "no_corrective_action_reason": null,
+    "generated_at": "2026-12-25T10:57:12Z"
+  },
+  "audit_summary": {
+    "mode": "offline",
+    "total_tool_calls": 21,
+    "writes_performed": 0,
+    "db_sha256_before": "65f35875d306754a3412dff0df9a34545487644fbcbab202f9658a00a75f40e0",
+    "db_sha256_after": "65f35875d306754a3412dff0df9a34545487644fbcbab202f9658a00a75f40e0",
+    "checksum_unchanged": true
+  },
+  "approval_block": {
+    "options": [
+      "Approve",
+      "Reject",
+      "Request more investigation"
+    ],
+    "approver": null,
+    "timestamp": null,
+    "comment": null
+  }
+}

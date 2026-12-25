@@ -2,7 +2,7 @@
   "incident_id": "INC-S3-202612181100",
   "scenario_id": 3,
   "summary": "Kafka hot-partition skew concentrated traffic onto orders_raw_p2, growing lag on a single partition and breaching downstream freshness SLA ([E13], [E15], [E8]).",
-  "root_cause": "Hot-key partition skew on orders_raw partition 2 (orders_raw_p2) overloaded single-partition consumption while partitions 0, 1, and 3 remained near zero ([E8], [E15]).",
+  "root_cause": "Hot-key partition skew on orders_raw_p2 overloaded single-partition consumption while sibling partitions remained near zero ([E8], [E15]).",
   "category": "kafka_skew",
   "estimated_onset_ts": "2026-12-18T07:45:00Z",
   "where_component": "orders_raw",
@@ -194,7 +194,13 @@
     "Inspect producer partitioning key (hot merchant_id) and add composite/salted partition key.",
     "Temporarily increase orders_raw partition count or isolate high-volume merchant traffic."
   ],
-  "mode": "deterministic",
+  "mode": "offline",
   "total_tool_calls": 20,
-  "generated_at": "2026-12-18T06:33:07Z"
+  "llm_tokens_in": 0,
+  "llm_tokens_out": 0,
+  "llm_cost_usd": 0.0,
+  "llm_runtime_sec": 0.571,
+  "fallback_reason": null,
+  "security_findings": [],
+  "generated_at": "2026-12-25T10:57:12Z"
 }

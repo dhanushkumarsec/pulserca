@@ -1,8 +1,8 @@
 {
   "incident_id": "INC-S1-202612181100",
   "scenario_id": 1,
-  "summary": "Upstream schema drift at source_api renamed 'customer_id' to 'cust_id', causing null_rate_customer_id to spike in stg_orders and mart_revenue_daily revenue to drop ([E10], [E14], [E16], [E2], [E3]).",
-  "root_cause": "Upstream schema drift in source_api renamed field 'customer_id' -> 'cust_id' without downstream contract migration ([E2], [E3], [E14]).",
+  "summary": "Upstream schema drift at source_api renamed 'customer_id', causing null_rate_customer_id to spike in stg_orders and mart_revenue_daily revenue to drop ([E10], [E14], [E16], [E2], [E3]).",
+  "root_cause": "Upstream schema drift in source_api broke field 'customer_id' without downstream contract migration ([E2], [E3], [E14]).",
   "category": "schema_drift",
   "estimated_onset_ts": "2026-12-18T07:57:00Z",
   "where_component": "source_api",
@@ -12,7 +12,7 @@
     "ingest_orders",
     "stg_orders"
   ],
-  "why": "At 2026-12-18T07:57:00Z, source_api emitted payload v4.2 with 'cust_id' ([E2], [E3]); stg_orders mapped missing 'customer_id' to NULL ([E10], [E16]), causing downstream mart_revenue_daily revenue to drop ([E12], [E1]).",
+  "why": "At 2026-12-18T07:57:00Z, source_api emitted a breaking schema change for 'customer_id' ([E2], [E3]); stg_orders mapped missing 'customer_id' to NULL ([E10], [E16]), causing downstream mart_revenue_daily revenue to drop ([E12], [E1]).",
   "causal_chain": [
     {
       "ts": "2026-12-18T07:57:00Z",
@@ -219,7 +219,13 @@
     "Add schema contract validation gate on orders_raw before stg_orders load.",
     "Backfill affected stg_orders, fct_orders, and mart_revenue_daily partitions once mapping is fixed."
   ],
-  "mode": "deterministic",
+  "mode": "offline",
   "total_tool_calls": 20,
-  "generated_at": "2026-12-18T06:33:03Z"
+  "llm_tokens_in": 0,
+  "llm_tokens_out": 0,
+  "llm_cost_usd": 0.0,
+  "llm_runtime_sec": 0.569,
+  "fallback_reason": null,
+  "security_findings": [],
+  "generated_at": "2026-12-25T10:57:08Z"
 }

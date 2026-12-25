@@ -1,135 +1,138 @@
-# PulseRCA System Design
+# PulseRCA System Design (Level 1 + Level 2)
 
 ## 1. Problem Statement
 
-Modern data platforms span API ingestion, event streams (Kafka), warehouse transformations, and downstream revenue/BI marts. When a metric breaks—such as a sudden revenue drop, duplicate inflation, or freshness SLA breach—on-call engineers must correlate telemetry across metrics, logs, schema history, job runs, and deployment events to determine **what** broke, **where** in the lineage graph it originated, and **why** it propagated.
+Data platforms span ingestion APIs, Kafka topics, warehouse SQL transformations, and executive marts. When metrics break (schema drift, join fan-out, hot Kafka partitions, external outages, or shared compute saturation), engineers need rapid, trustworthy root-cause diagnosis and safe remediation planning—without risking automated writes or prompt-injection hijacking.
 
-Giving an autonomous agent write access to production databases or orchestrators introduces unacceptable operational risk. **PulseRCA** provides a strictly **read-only**, 3-stage agentic RCA pipeline that isolates root causes, quantifies confidence with a deterministic rubric, cites immutable evidence IDs, and generates human-reviewed remediation proposals without ever executing writes.
+**PulseRCA** implements a strictly **read-only** 4-stage pipeline (**Observe/Detect -> Investigate -> Diagnose -> Recommend**) terminating at an explicit **Human Approval Gate** that emits a change-management handoff ticket only after human sign-off.
 
 ---
 
-## 2. Architecture (Observe/Detect → Investigate → Diagnose)
+## 2. End-to-End Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Target["Live Data Platform (Read-Only Surface)"]
-        DB[("SQLite Telemetry & Metadata<br/>URI: file:...?mode=ro + PRAGMA query_only=ON")]
-        LOGS[("Component JSONL Logs<br/>Opened with mode='r' only")]
+    subgraph Platform["Simulated Data Platform (Read-Only Surface)"]
+        DB[("SQLite DB<br/>file:...?mode=ro + query_only=ON")]
+        LOGS[("JSONL Logs<br/>open mode='r'")]
     end
 
-    subgraph StageA["Stage A — Observe & Detect (agent/detector.py)"]
-        DET["Seasonality-Aware Rolling Median + MAD<br/>EWMA Z-Score + Hard SLA Rules"]
-        SIG["Signal Objects (metric, component, onset, deviation)"]
-        INC["Deduplicated Incident"]
-        DET --> SIG --> INC
+    subgraph StageA["Stage A: Observe & Detect (agent/detector.py)"]
+        DET["Seasonality Median + MAD + EWMA Z-Score + SLA Rules"]
+        INC["Deduplicated Incident (Signals[])"]
+        DET --> INC
     end
 
     subgraph Gateway["Single Read-Only Gateway (tools/gateway.py)"]
-        ALLOW["8-Tool Allowlist<br/>(query_metrics, compare_to_baseline, search_logs,<br/>get_lineage, list_changes, get_schema_history,<br/>get_job_runs, run_select)"]
-        SQLV["sqlglot AST Validator<br/>(Single SELECT, No Comments, LIMIT <= 500, Timeout)"]
-        AUD[("Append-Only Audit Log<br/>audit/audit.jsonl")]
+        ALLOW["8-Tool Allowlist + Evidence E1..En"]
+        SQLV["sqlglot AST Validator (Single SELECT, LIMIT<=500, 2s Timeout)"]
+        AUD[("SHA-256 Hash-Chained audit/audit.jsonl")]
         ALLOW --- SQLV
         ALLOW --> AUD
     end
 
-    subgraph StageB["Stage B — Investigate (agent/investigator.py)"]
-        HB["Structured Hypothesis Board<br/>(>=3 hypotheses across categories;<br/>evidence_for / evidence_against / status)"]
-        LOOP["Claude Tool-Use Loop (ANTHROPIC_MODEL)<br/>or Deterministic Offline Rule Engine"]
-        HB <--> LOOP
+    subgraph StageB["Stage B: Investigate (agent/investigator.py)"]
+        HB["Hypothesis Board (>=3 categories, for/against, status)"]
+        INV["Claude Tool-Use Loop (Budgets) / Offline Deterministic Fallback"]
+        SEC["Untrusted Data Framing & Injection Scanner"]
+        HB <--> INV --- SEC
     end
 
-    subgraph StageC["Stage C — Diagnose & Report (agent/diagnoser.py)"]
-        RUB["Transparent Confidence Rubric<br/>(agent/confidence.py)"]
-        CIT["Citation Enforcer<br/>(Every claim must cite [E#])"]
-        OUT["Validated Diagnosis<br/>reports/<id>.{md,json} + Approval Packages"]
-        RUB --> CIT --> OUT
+    subgraph StageC["Stage C: Diagnose (agent/diagnoser.py + confidence.py)"]
+        CONF["Transparent Confidence Rubric + Unrefuted Cap (<=0.60)"]
+        CIT["Strict [E#] Citation Validator"]
+        CONF --> CIT
+    end
+
+    subgraph StageD["Stage D: Recommend (agent/recommender.py)"]
+        CAT["Fixed 10-Action Catalog + Read-Only Preconditions + Baseline Validation + Rollback"]
+    end
+
+    subgraph Gate["Human Approval Gate (agent/approval_gate.py)"]
+        STOP["Stops at AWAITING_APPROVAL"]
+        DEC["record_decision() -> approvals/<id>.json"]
+        HAND["APPROVED -> handoff/<id>_handoff.md (0 executions)"]
+        STOP --> DEC --> HAND
     end
 
     DB --> DET
     DB --> ALLOW
     LOGS --> ALLOW
-    INC --> LOOP
-    LOOP <-->|"Returns EvidenceRecord [E1..En]"| ALLOW
-    LOOP --> RUB
+    INC --> INV
+    INV <-->|"[E#] Evidence Only"| ALLOW
+    INV --> CONF
+    CIT --> CAT --> STOP
 ```
 
-### Stage Responsibilities
-- **Stage A (`pulserca/agent/detector.py`)**: Purely statistical and rule-based (zero LLM calls). Computes per-hour-of-day median and MAD over a 7-day 1-minute baseline, smooths observation z-scores with EWMA (`alpha=0.25`), applies hard SLA rules (`freshness_lag_sec > 600`, `job_failure >= 1`, `null_rate > 0.10`, `duplicate_rate > 0.05`), and groups correlated `Signal`s into a single `Incident`.
-- **Stage B (`pulserca/agent/investigator.py`)**: Executes within a bounded step budget (`PULSERCA_MAX_STEPS`). Uses Claude's tool-use loop when `ANTHROPIC_API_KEY` is present, or `investigate_deterministic` when offline. Walks lineage upstream, correlates `change_events` and `schema_history` within a lookback window, inspects sibling components (`sync_inventory`, `orders_raw_p0..p3`, `warehouse`) to localize scope, and records both confirming and disconfirming evidence.
-- **Stage C (`pulserca/agent/diagnoser.py` & `pulserca/agent/confidence.py`)**: Produces a validated Pydantic `Diagnosis`, enforces `[E#]` citation coverage on `summary`, `root_cause`, and `why`, computes blast radius and lineage path, and renders Markdown/JSON reports.
+---
+
+## 3. Approval Gate State Machine (`pulserca/agent/approval_gate.py`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> DETECTED
+    DETECTED --> INVESTIGATED: Stage B Complete
+    INVESTIGATED --> DIAGNOSED: Stage C Complete
+    DIAGNOSED --> RECOMMENDED: Stage D Complete
+    RECOMMENDED --> AWAITING_APPROVAL: Pipeline Stops Here
+    AWAITING_APPROVAL --> APPROVED: record_decision(APPROVED) -> handoff/
+    AWAITING_APPROVAL --> REJECTED: record_decision(REJECTED)
+    AWAITING_APPROVAL --> NEEDS_MORE_INVESTIGATION: record_decision(...)
+    AWAITING_APPROVAL --> EXPIRED: Timeout / Expired
+    NEEDS_MORE_INVESTIGATION --> INVESTIGATED: Re-run Stage B
+    NEEDS_MORE_INVESTIGATION --> EXPIRED
+    APPROVED --> [*]
+    REJECTED --> [*]
+    EXPIRED --> [*]
+```
+
+Invalid transitions (e.g., jumping `DETECTED -> APPROVED` or `DIAGNOSED -> APPROVED`) raise `InvalidStateTransitionError`. Even in `APPROVED`, no remediation executor exists—only `handoff/<incident_id>_handoff.md` is generated.
 
 ---
 
-## 3. Read-Only Enforcement
+## 4. Stage D: Recommender, Fixed Catalog & Grounding (`pulserca/agent/recommender.py`)
 
-Read-only execution is enforced at four independent layers and verified by [tests/test_readonly.py](file:///c:/Users/DHANUSHKUMAR/OneDrive/Desktop/diagnosis/tests/test_readonly.py):
-
-1. **Read-Only SQLite URI & Pragma:**
-   - Every connection in `ReadOnlyGateway` and `detector.py` opens SQLite with `sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)` followed by `PRAGMA query_only = ON;`. Direct `.execute("INSERT ...")` or `CREATE TABLE` calls raise `sqlite3.OperationalError`.
-   - Component logs (`data/logs/*.jsonl`) are opened strictly in `"r"` text mode.
-2. **AST-Level SQL Validator (`pulserca/tools/sql_validator.py`):**
-   - `validate_and_limit_sql` tokenizes and parses SQL with `sqlglot` (`read="sqlite"`).
-   - Rejects empty SQL, raw/AST comments (`--`, `/* */`), multiple/stacked statements, non-`Select` root expressions, `INTO`, forbidden functions (`load_extension`, `fts3_tokenizer`, `writefile`, `edit`), and all mutating/DDL/pragma AST nodes (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `CREATE`, `ALTER`, `ATTACH`, `PRAGMA`, etc.).
-   - Caps or injects `LIMIT` (`default=200`, `max=500`) and executes with a `set_progress_handler` deadline timeout (`2.0s`).
-3. **Single Tool Gateway Allowlist (`pulserca/tools/gateway.py`):**
-   - `ALLOWED_TOOLS` permits only 8 read-only tools: `query_metrics`, `compare_to_baseline`, `search_logs`, `get_lineage`, `list_changes`, `get_schema_history`, `get_job_runs`, and `run_select`.
-   - Calling any unlisted tool raises `ToolNotAllowedError` and writes a `"status": "blocked"` audit record.
-4. **Append-Only Audit Log (`audit/audit.jsonl`):**
-   - Every tool invocation logs `timestamp`, `tool`, `args`, `evidence_id`, `result_hash` (SHA-256 prefix), `duration_ms`, `status`, `read_only: true`, and `writes_performed: 0`.
-   - End-to-end tests assert DB SHA-256 checksums are identical before and after full runs.
+- **Fixed 10-Action Catalog (`ACTION_CATALOG`):** `rollback_deploy`, `revert_config_change`, `restore_or_remap_schema`, `rebalance_or_repartition_consumers`, `scale_or_throttle_warehouse_resources`, `escalate_to_upstream_owner_and_backfill`, `deduplicate_and_backfill_downstream`, `pause_downstream_jobs_and_notify`, `monitor_only`, `gather_more_evidence`. Pydantic rejects any action outside this `Literal` enum.
+- **Evidence Grounding:**
+  - Every `RemediationAction.description` cites `[E#]` IDs collected from `ReadOnlyGateway`.
+  - `PreconditionCheck` items verify live read-only status (`pass` / `fail` / `unknown`) via `get_job_runs`, `list_changes`, `get_schema_history`, and `compare_to_baseline` before proposing actions.
+  - `ValidationApproach.success_threshold` embeds measured baseline values from `compare_to_baseline` rather than arbitrary constants.
+  - `RemediationAction.confidence` is strictly bounded (`<= diagnosis.confidence`).
+- **Low-Confidence Safeguard:** When `diagnosis.confidence_label == "Low"` or `category == "ambiguous"`, Stage D permits **only** `gather_more_evidence` and `monitor_only`, recording `no_corrective_action_reason`.
 
 ---
 
-## 4. Hypothesis Board
+## 5. Read-Only Enforcement & Security Architecture
 
-Stage B maintains a structured `Hypothesis` list (`pulserca/models.py`):
-- **Fields:** `id` (`H1..H5`), `category` (`schema_drift`, `code_deploy_config`, `kafka_skew`, `upstream_data`, `infra_resource`), `statement`, `target_component`, `evidence_for` (`[E#]`), `evidence_against` (`[E#]`), `status` (`open | supported | refuted`), and `confidence_notes`.
-- **Lifecycle:**
-  1. At initialization, at least 3–5 competing hypotheses spanning distinct fault categories are created in `open` state.
-  2. As read-only tool calls return `EvidenceRecord`s (`E1..En`), supporting and disconfirming evidence IDs are attached to each hypothesis.
-  3. Unsupported hypotheses contradicted by metric/log/sibling checks transition to `refuted` (forming `hypotheses_ruled_out` in Stage C).
-  4. When signals are weak or overlapping without decisive multi-modal confirmation (e.g., Scenario 6), multiple plausible hypotheses remain `open`, triggering the rubric's unrefuted-alternative cap and `Low` confidence output.
-
----
-
-## 5. Confidence Rubric (`pulserca/agent/confidence.py`)
-
-Confidence is computed deterministically by `compute_confidence(...)` rather than trusting LLM self-report:
-
-| Dimension | Score Rule | Max Impact |
-|---|---|---|
-| Independent Modalities | 3+ modalities (`metrics`, `logs`, `changes/schema`, `job_runs`) = `+0.35`; 2 = `+0.24`; 1 = `+0.10` | `+0.35` |
-| Temporal Alignment | Cause precedes effect within onset window = `+0.25`; otherwise `+0.05` | `+0.25` |
-| Alternatives Refuted | `0.20 * (refuted_count / max(1, total_hypotheses - 1))` | `+0.20` |
-| Mechanism Explained | Causal chain verified end-to-end = `+0.20`; otherwise `+0.05` | `+0.20` |
-| Contradiction Penalty | `-0.10` per unexplained contradicting evidence item | `-0.30` |
-| Single-Source Penalty | `-0.20` if `<= 1` independent modality supports the diagnosis | `-0.20` |
-| Competing Unrefuted Penalty | `-0.14` per `open` or extra `supported` hypothesis | `-0.35` |
-
-- **Unrefuted Alternative Cap:** If any competing hypothesis remains unrefuted (`open` or `>1 supported`), score is capped at **`<= 0.60`**.
-- **LLM Lower-Bound Rule:** `final_confidence = min(rubric_score, llm_confidence)` when `llm_confidence` is provided—an LLM can reduce confidence, never inflate it.
-- **Thresholds:** `High` (`>= 0.75`), `Medium` (`0.55–0.74`), `Low` (`< 0.55`).
+Full threat analysis, attack vectors, and test mappings live in [docs/THREAT_MODEL.md](THREAT_MODEL.md). Key invariants:
+1. SQLite URI `file:...?mode=ro` + `PRAGMA query_only=ON`; logs opened `"r"` only.
+2. `sqlglot` AST validator rejects comments, multi-statements, and all non-`Select` ASTs; enforces `LIMIT <= 500` and 2s timeout.
+3. Single 8-tool gateway allowlist (`ReadOnlyGateway`) + static AST verification (`test_least_privilege_static_proof`) ensuring zero `execute*`/`apply*`/`write*` functions exist in `pulserca/agent/`.
+4. SHA-256 hash-chained `audit/audit.jsonl` verified via `python -m pulserca.verify_audit <file>`.
+5. Untrusted-data `<UNTRUSTED_PLATFORM_DATA>` wrapping and injection directive filtering in `investigator.py`.
 
 ---
 
-## 6. Evaluation Results (`eval/report.md`)
+## 6. Confidence Rubric & Hypothesis Board
 
-Evaluated across all 6 seeded scenarios (`6/6 passed`):
-
-| ID | Scenario | Expected Category | Predicted Category | Cat OK | Component OK | Onset Δ (min) | Evidence Rel | Tool Calls | Confidence | Calibration OK | Pass |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Upstream Schema Drift | `schema_drift` | `schema_drift` | PASS | PASS | 3.0 | 1.00 | 20 | 1.00 (High) | PASS | **PASS** |
-| 2 | Bad Deploy Join Fan-Out | `code_deploy_config` | `code_deploy_config` | PASS | PASS | 4.0 | 1.00 | 20 | 1.00 (High) | PASS | **PASS** |
-| 3 | Kafka Partition Skew | `kafka_skew` | `kafka_skew` | PASS | PASS | 0.0 | 0.95 | 20 | 0.89 (High) | PASS | **PASS** |
-| 4 | Upstream Source Outage | `upstream_data` | `upstream_data` | PASS | PASS | 0.0 | 1.00 | 20 | 1.00 (High) | PASS | **PASS** |
-| 5 | Warehouse Resource Contention | `infra_resource` | `infra_resource` | PASS | PASS | 2.0 | 1.00 | 20 | 1.00 (High) | PASS | **PASS** |
-| 6 | Ambiguous Overlapping Signals | `ambiguous` | `ambiguous` | PASS | PASS | 1.0 | 1.00 | 20 | 0.32 (Low) | PASS | **PASS** |
+- **Hypothesis Board (`Hypothesis`):** Initializes competing hypotheses across `schema_drift`, `code_deploy_config`, `kafka_skew`, `upstream_data`, and `infra_resource`; attaches `evidence_for` and `evidence_against` `[E#]` IDs; transitions each to `supported`, `refuted`, or `open`.
+- **Confidence Rubric (`compute_confidence`):**
+  - Positive points: independent modalities (up to `+0.35`), temporal alignment (`+0.25`), alternatives refuted (up to `+0.20`), mechanism explained (`+0.20`).
+  - Penalties: contradicting evidence (`-0.10` each), single-source (`-0.20`), competing unrefuted (`-0.14` each).
+  - **Cap:** `<= 0.60` if any competing hypothesis remains unrefuted; LLM confidence can only lower, never raise, the rubric score.
 
 ---
 
-## 7. Limitations & Future Work
+## 7. Measured Evaluation Results (`eval/report.md`)
 
-- **Simulated Telemetry vs. Production Irregularity:** The simulator emits uniform 1-minute buckets into SQLite and JSONL files; real production stacks exhibit delayed scraping, clock skew, and partial telemetry gaps.
-- **Single-Incident Grouping Window:** Stage A currently groups active anomalies into one `Incident`; concurrent unrelated outages would benefit from connected-component clustering over the lineage graph.
-- **Read-Only Production Adapters:** Future work replaces the SQLite/JSONL backend behind `ReadOnlyGateway` with credential-scoped read-only adapters for Prometheus/Datadog, Airflow/dbt Cloud metadata APIs, Kafka AdminClient consumer offset inspection, and Snowflake/BigQuery `INFORMATION_SCHEMA` & `QUERY_HISTORY`.
-- **Automated Human-in-the-Loop Approval:** Change approval packages (`docs/approval_packages/INC-Sx.md`) can integrate with Slack/PagerDuty/Jira webhooks so an on-call engineer explicitly signs off before any external runbook executes.
+- **6 Fixed Scenarios (Offline):** `6/6` passed (`S1=1.00 High`, `S2=1.00 High`, `S3=0.89 High`, `S4=1.00 High`, `S5=1.00 High`, `S6=0.32 Low`).
+- **20-Seed Unseen Custom Incidents:** `100.0%` category accuracy, `100.0%` component accuracy, `1.10 min` mean onset error, `0/5` healthy false positives (`0.0%` FPR).
+- **Calibration Table:** `High (>=0.75)` (15 cases, mean `0.97`, acc `100.0%`); `Medium (0.55-0.74)` (2 cases, mean `0.60`, acc `100.0%`); `Low (<0.55)` (3 cases, mean `0.32`, acc `100.0%`).
+
+---
+
+## 8. Limitations & Future Work
+
+- Simulated 1-minute SQLite/JSONL telemetry vs. noisy multi-tenant production telemetry.
+- Live Anthropic API runs require an external `ANTHROPIC_API_KEY` (mocked tests verify the full loop offline).
+- Future adapters: Prometheus/Datadog, Airflow/dbt Cloud `Viewer` APIs, Kafka AdminClient, and Snowflake/BigQuery read-only metadata views.

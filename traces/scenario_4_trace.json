@@ -1,6 +1,6 @@
 {
+  "title": "Scenario 4: Upstream Source Outage",
   "scenario_id": 4,
-  "scenario_name": "Upstream Source Outage",
   "incident": {
     "incident_id": "INC-S4-202612181100",
     "scenario_id": 4,
@@ -103,6 +103,2232 @@
         "description": "mart_revenue_daily.revenue_usd deviated (-34.3\u03c3): baseline=65104.564, recent=913.780"
       }
     ]
+  },
+  "investigation": {
+    "incident": {
+      "incident_id": "INC-S4-202612181100",
+      "scenario_id": 4,
+      "title": "Anomaly on source_api.row_count (6 correlated signals)",
+      "start_ts": "2026-12-18T08:30:00Z",
+      "detected_at": "2026-12-18T11:00:00Z",
+      "severity": "high",
+      "primary_component": "source_api",
+      "primary_metric": "row_count",
+      "affected_components": [
+        "source_api",
+        "orders_raw",
+        "stg_orders",
+        "fct_orders",
+        "mart_revenue_daily"
+      ],
+      "signals": [
+        {
+          "signal_id": "SIG-005",
+          "metric": "row_count",
+          "component": "source_api",
+          "start_ts": "2026-12-18T08:30:00Z",
+          "peak_ts": "2026-12-18T11:00:00Z",
+          "severity": "high",
+          "deviation": -39.83,
+          "baseline": 1362.591,
+          "current_value": 18.9032,
+          "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+          "detection_method": "rolling_median_mad_ewma",
+          "description": "source_api.row_count deviated (-39.8\u03c3): baseline=1362.591, recent=18.903"
+        },
+        {
+          "signal_id": "SIG-004",
+          "metric": "row_count",
+          "component": "orders_raw",
+          "start_ts": "2026-12-18T08:30:00Z",
+          "peak_ts": "2026-12-18T11:00:00Z",
+          "severity": "high",
+          "deviation": -39.05,
+          "baseline": 1362.8698,
+          "current_value": 18.8408,
+          "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+          "detection_method": "rolling_median_mad_ewma",
+          "description": "orders_raw.row_count deviated (-39.0\u03c3): baseline=1362.870, recent=18.841"
+        },
+        {
+          "signal_id": "SIG-006",
+          "metric": "row_count",
+          "component": "stg_orders",
+          "start_ts": "2026-12-18T08:30:00Z",
+          "peak_ts": "2026-12-18T11:00:00Z",
+          "severity": "high",
+          "deviation": -38.54,
+          "baseline": 1355.1875,
+          "current_value": 18.8408,
+          "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+          "detection_method": "rolling_median_mad_ewma",
+          "description": "stg_orders.row_count deviated (-38.5\u03c3): baseline=1355.188, recent=18.841"
+        },
+        {
+          "signal_id": "SIG-001",
+          "metric": "row_count",
+          "component": "fct_orders",
+          "start_ts": "2026-12-18T08:30:00Z",
+          "peak_ts": "2026-12-18T11:00:00Z",
+          "severity": "high",
+          "deviation": -38.05,
+          "baseline": 1340.9463,
+          "current_value": 18.8408,
+          "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+          "detection_method": "rolling_median_mad_ewma",
+          "description": "fct_orders.row_count deviated (-38.0\u03c3): baseline=1340.946, recent=18.841"
+        },
+        {
+          "signal_id": "SIG-003",
+          "metric": "row_count",
+          "component": "mart_revenue_daily",
+          "start_ts": "2026-12-18T08:30:00Z",
+          "peak_ts": "2026-12-18T11:00:00Z",
+          "severity": "high",
+          "deviation": -38.05,
+          "baseline": 1340.9463,
+          "current_value": 18.8408,
+          "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+          "detection_method": "rolling_median_mad_ewma",
+          "description": "mart_revenue_daily.row_count deviated (-38.0\u03c3): baseline=1340.946, recent=18.841"
+        },
+        {
+          "signal_id": "SIG-002",
+          "metric": "revenue_usd",
+          "component": "mart_revenue_daily",
+          "start_ts": "2026-12-18T08:30:00Z",
+          "peak_ts": "2026-12-18T11:00:00Z",
+          "severity": "high",
+          "deviation": -34.26,
+          "baseline": 65104.5639,
+          "current_value": 913.7797,
+          "window": "2026-12-18T07:00:00Z..2026-12-18T11:00:00Z",
+          "detection_method": "rolling_median_mad_ewma",
+          "description": "mart_revenue_daily.revenue_usd deviated (-34.3\u03c3): baseline=65104.564, recent=913.780"
+        }
+      ]
+    },
+    "mode": "offline",
+    "hypotheses": [
+      {
+        "id": "H1",
+        "category": "schema_drift",
+        "statement": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "target_component": "source_api",
+        "evidence_for": [],
+        "evidence_against": [
+          "E10",
+          "E3"
+        ],
+        "status": "refuted",
+        "confidence_notes": "stg_orders.null_rate_customer_id=0.004 (z=-0.01), recent_schema_changes=0"
+      },
+      {
+        "id": "H2",
+        "category": "code_deploy_config",
+        "statement": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "target_component": "transform_orders",
+        "evidence_for": [],
+        "evidence_against": [
+          "E11",
+          "E2",
+          "E4"
+        ],
+        "status": "refuted",
+        "confidence_notes": "fct_orders.duplicate_rate=0.002 (z=0.1), max_tx_ratio=1.00, deploys=0, configs=0"
+      },
+      {
+        "id": "H3",
+        "category": "kafka_skew",
+        "statement": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "target_component": "orders_raw",
+        "evidence_for": [],
+        "evidence_against": [
+          "E13",
+          "E8"
+        ],
+        "status": "refuted",
+        "confidence_notes": "top_partition=orders_raw_p1 avg_lag=16.6, skew_ratio=1.1x, max_freshness=37.8s"
+      },
+      {
+        "id": "H4",
+        "category": "upstream_data",
+        "statement": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "target_component": "source_api",
+        "evidence_for": [
+          "E14",
+          "E2",
+          "E20",
+          "E4",
+          "E9"
+        ],
+        "evidence_against": [],
+        "status": "supported",
+        "confidence_notes": "source_api.row_count pct_change=-84.7% (z=-7.24), job_failures=0"
+      },
+      {
+        "id": "H5",
+        "category": "infra_resource",
+        "statement": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "target_component": "warehouse",
+        "evidence_for": [],
+        "evidence_against": [
+          "E5",
+          "E6",
+          "E7"
+        ],
+        "status": "refuted",
+        "confidence_notes": "warehouse_cpu=44.3% (z=-0.24), queue_depth=2.3, sibling_dur_z=-0.14"
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "tool": "get_lineage",
+        "args": {
+          "node": "source_api",
+          "direction": "both",
+          "depth": 7
+        },
+        "source": "lineage:source_api",
+        "summary": "Lineage for source_api (both, depth=7): upstream=[], downstream=['orders_raw', 'orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+        "data": {
+          "node": "source_api",
+          "direction": "both",
+          "depth": 7,
+          "upstream_nodes": [],
+          "downstream_nodes": [
+            "orders_raw",
+            "orders_raw_p0",
+            "orders_raw_p1",
+            "orders_raw_p2",
+            "orders_raw_p3",
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "edges": [
+            {
+              "upstream": "source_api",
+              "downstream": "orders_raw"
+            },
+            {
+              "upstream": "orders_raw",
+              "downstream": "orders_raw_p0"
+            },
+            {
+              "upstream": "orders_raw",
+              "downstream": "orders_raw_p1"
+            },
+            {
+              "upstream": "orders_raw",
+              "downstream": "orders_raw_p2"
+            },
+            {
+              "upstream": "orders_raw",
+              "downstream": "orders_raw_p3"
+            },
+            {
+              "upstream": "orders_raw",
+              "downstream": "ingest_orders"
+            },
+            {
+              "upstream": "ingest_orders",
+              "downstream": "stg_orders"
+            },
+            {
+              "upstream": "stg_orders",
+              "downstream": "transform_orders"
+            },
+            {
+              "upstream": "transform_orders",
+              "downstream": "fct_orders"
+            },
+            {
+              "upstream": "fct_orders",
+              "downstream": "build_revenue_mart"
+            },
+            {
+              "upstream": "build_revenue_mart",
+              "downstream": "mart_revenue_daily"
+            }
+          ]
+        },
+        "result_hash": "002b9f94f0ed7e3e",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 0.807
+      },
+      {
+        "evidence_id": "E2",
+        "tool": "list_changes",
+        "args": {
+          "start": "2026-12-17T08:30:00Z",
+          "end": "2026-12-18T11:00:00Z"
+        },
+        "source": "change_events:all",
+        "summary": "Found 2 change_events in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
+        "data": {
+          "start": "2026-12-17T08:30:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "component": null,
+          "count": 2,
+          "events": [
+            {
+              "ts": "2026-12-17T14:30:00Z",
+              "type": "deploy",
+              "component": "sync_inventory",
+              "author": "dev.patel",
+              "description": "Routine dependency bump on inventory sync connector",
+              "version": "v1.9.3"
+            },
+            {
+              "ts": "2026-12-17T23:30:00Z",
+              "type": "config",
+              "component": "refresh_marketing_dims",
+              "author": "sara.kim",
+              "description": "Adjusted log verbosity for campaign dimension refresh",
+              "version": "cfg-412"
+            }
+          ]
+        },
+        "result_hash": "f4a122a51a5954e0",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 0.962
+      },
+      {
+        "evidence_id": "E3",
+        "tool": "get_schema_history",
+        "args": {
+          "table": "*",
+          "start": "2026-12-17T08:30:00Z",
+          "end": "2026-12-18T11:00:00Z"
+        },
+        "source": "schema_history:*",
+        "summary": "Found 0 schema_history events for table='*' in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
+        "data": {
+          "table": "*",
+          "start": "2026-12-17T08:30:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "count": 0,
+          "changes": []
+        },
+        "result_hash": "ce78de895ec1422e",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 0.431
+      },
+      {
+        "evidence_id": "E4",
+        "tool": "get_job_runs",
+        "args": {
+          "job": "*",
+          "start": "2026-12-18T07:45:00Z",
+          "end": "2026-12-18T11:00:00Z"
+        },
+        "source": "job_runs:*",
+        "summary": "Found 65 job_runs for job='*' (0 failures) in [2026-12-18T07:45:00Z, 2026-12-18T11:00:00Z].",
+        "data": {
+          "job": "*",
+          "start": "2026-12-18T07:45:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "count": 65,
+          "failures": 0,
+          "runs": [
+            {
+              "run_id": "run_003296",
+              "job": "ingest_orders",
+              "start": "2026-12-18T07:46:00Z",
+              "end": "2026-12-18T07:46:45Z",
+              "status": "SUCCESS",
+              "rows_in": 16223,
+              "rows_out": 16150,
+              "duration_sec": 45.0,
+              "rows_out_in_ratio": 0.996
+            },
+            {
+              "run_id": "run_003297",
+              "job": "transform_orders",
+              "start": "2026-12-18T07:46:00Z",
+              "end": "2026-12-18T07:47:16Z",
+              "status": "SUCCESS",
+              "rows_in": 16150,
+              "rows_out": 15895,
+              "duration_sec": 76.0,
+              "rows_out_in_ratio": 0.984
+            },
+            {
+              "run_id": "run_003298",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T07:46:00Z",
+              "end": "2026-12-18T07:46:53Z",
+              "status": "SUCCESS",
+              "rows_in": 15895,
+              "rows_out": 15895,
+              "duration_sec": 53.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003299",
+              "job": "sync_inventory",
+              "start": "2026-12-18T07:46:00Z",
+              "end": "2026-12-18T07:46:34Z",
+              "status": "SUCCESS",
+              "rows_in": 7067,
+              "rows_out": 7067,
+              "duration_sec": 34.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003300",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T07:46:00Z",
+              "end": "2026-12-18T07:46:25Z",
+              "status": "SUCCESS",
+              "rows_in": 7067,
+              "rows_out": 7067,
+              "duration_sec": 25.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003301",
+              "job": "ingest_orders",
+              "start": "2026-12-18T08:01:00Z",
+              "end": "2026-12-18T08:01:41Z",
+              "status": "SUCCESS",
+              "rows_in": 16331,
+              "rows_out": 16133,
+              "duration_sec": 41.0,
+              "rows_out_in_ratio": 0.988
+            },
+            {
+              "run_id": "run_003302",
+              "job": "transform_orders",
+              "start": "2026-12-18T08:01:00Z",
+              "end": "2026-12-18T08:02:14Z",
+              "status": "SUCCESS",
+              "rows_in": 16133,
+              "rows_out": 15990,
+              "duration_sec": 74.0,
+              "rows_out_in_ratio": 0.991
+            },
+            {
+              "run_id": "run_003303",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T08:01:00Z",
+              "end": "2026-12-18T08:01:56Z",
+              "status": "SUCCESS",
+              "rows_in": 15990,
+              "rows_out": 15990,
+              "duration_sec": 56.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003304",
+              "job": "sync_inventory",
+              "start": "2026-12-18T08:01:00Z",
+              "end": "2026-12-18T08:01:30Z",
+              "status": "SUCCESS",
+              "rows_in": 6941,
+              "rows_out": 6941,
+              "duration_sec": 30.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003305",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T08:01:00Z",
+              "end": "2026-12-18T08:01:23Z",
+              "status": "SUCCESS",
+              "rows_in": 6941,
+              "rows_out": 6941,
+              "duration_sec": 23.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003306",
+              "job": "ingest_orders",
+              "start": "2026-12-18T08:16:00Z",
+              "end": "2026-12-18T08:16:44Z",
+              "status": "SUCCESS",
+              "rows_in": 16692,
+              "rows_out": 16530,
+              "duration_sec": 44.0,
+              "rows_out_in_ratio": 0.99
+            },
+            {
+              "run_id": "run_003307",
+              "job": "transform_orders",
+              "start": "2026-12-18T08:16:00Z",
+              "end": "2026-12-18T08:17:10Z",
+              "status": "SUCCESS",
+              "rows_in": 16530,
+              "rows_out": 16443,
+              "duration_sec": 70.0,
+              "rows_out_in_ratio": 0.995
+            },
+            {
+              "run_id": "run_003308",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T08:16:00Z",
+              "end": "2026-12-18T08:16:51Z",
+              "status": "SUCCESS",
+              "rows_in": 16443,
+              "rows_out": 16443,
+              "duration_sec": 51.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003309",
+              "job": "sync_inventory",
+              "start": "2026-12-18T08:16:00Z",
+              "end": "2026-12-18T08:16:31Z",
+              "status": "SUCCESS",
+              "rows_in": 6876,
+              "rows_out": 6876,
+              "duration_sec": 31.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003310",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T08:16:00Z",
+              "end": "2026-12-18T08:16:27Z",
+              "status": "SUCCESS",
+              "rows_in": 6876,
+              "rows_out": 6876,
+              "duration_sec": 27.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003311",
+              "job": "ingest_orders",
+              "start": "2026-12-18T08:31:00Z",
+              "end": "2026-12-18T08:31:46Z",
+              "status": "SUCCESS",
+              "rows_in": 279,
+              "rows_out": 279,
+              "duration_sec": 46.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003312",
+              "job": "transform_orders",
+              "start": "2026-12-18T08:31:00Z",
+              "end": "2026-12-18T08:32:10Z",
+              "status": "SUCCESS",
+              "rows_in": 279,
+              "rows_out": 279,
+              "duration_sec": 70.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003313",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T08:31:00Z",
+              "end": "2026-12-18T08:31:55Z",
+              "status": "SUCCESS",
+              "rows_in": 279,
+              "rows_out": 279,
+              "duration_sec": 55.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003314",
+              "job": "sync_inventory",
+              "start": "2026-12-18T08:31:00Z",
+              "end": "2026-12-18T08:31:33Z",
+              "status": "SUCCESS",
+              "rows_in": 6770,
+              "rows_out": 6770,
+              "duration_sec": 33.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003315",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T08:31:00Z",
+              "end": "2026-12-18T08:31:27Z",
+              "status": "SUCCESS",
+              "rows_in": 6770,
+              "rows_out": 6770,
+              "duration_sec": 27.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003316",
+              "job": "ingest_orders",
+              "start": "2026-12-18T08:46:00Z",
+              "end": "2026-12-18T08:46:43Z",
+              "status": "SUCCESS",
+              "rows_in": 154,
+              "rows_out": 154,
+              "duration_sec": 43.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003317",
+              "job": "transform_orders",
+              "start": "2026-12-18T08:46:00Z",
+              "end": "2026-12-18T08:47:21Z",
+              "status": "SUCCESS",
+              "rows_in": 154,
+              "rows_out": 154,
+              "duration_sec": 81.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003318",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T08:46:00Z",
+              "end": "2026-12-18T08:46:56Z",
+              "status": "SUCCESS",
+              "rows_in": 154,
+              "rows_out": 154,
+              "duration_sec": 56.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003319",
+              "job": "sync_inventory",
+              "start": "2026-12-18T08:46:00Z",
+              "end": "2026-12-18T08:46:33Z",
+              "status": "SUCCESS",
+              "rows_in": 6902,
+              "rows_out": 6902,
+              "duration_sec": 33.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003320",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T08:46:00Z",
+              "end": "2026-12-18T08:46:22Z",
+              "status": "SUCCESS",
+              "rows_in": 6902,
+              "rows_out": 6902,
+              "duration_sec": 22.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003321",
+              "job": "ingest_orders",
+              "start": "2026-12-18T09:01:00Z",
+              "end": "2026-12-18T09:01:42Z",
+              "status": "SUCCESS",
+              "rows_in": 272,
+              "rows_out": 272,
+              "duration_sec": 42.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003322",
+              "job": "transform_orders",
+              "start": "2026-12-18T09:01:00Z",
+              "end": "2026-12-18T09:02:15Z",
+              "status": "SUCCESS",
+              "rows_in": 272,
+              "rows_out": 272,
+              "duration_sec": 75.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003323",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T09:01:00Z",
+              "end": "2026-12-18T09:01:56Z",
+              "status": "SUCCESS",
+              "rows_in": 272,
+              "rows_out": 272,
+              "duration_sec": 56.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003324",
+              "job": "sync_inventory",
+              "start": "2026-12-18T09:01:00Z",
+              "end": "2026-12-18T09:01:31Z",
+              "status": "SUCCESS",
+              "rows_in": 6712,
+              "rows_out": 6712,
+              "duration_sec": 31.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003325",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T09:01:00Z",
+              "end": "2026-12-18T09:01:25Z",
+              "status": "SUCCESS",
+              "rows_in": 6712,
+              "rows_out": 6712,
+              "duration_sec": 25.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003326",
+              "job": "ingest_orders",
+              "start": "2026-12-18T09:16:00Z",
+              "end": "2026-12-18T09:16:46Z",
+              "status": "SUCCESS",
+              "rows_in": 335,
+              "rows_out": 335,
+              "duration_sec": 46.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003327",
+              "job": "transform_orders",
+              "start": "2026-12-18T09:16:00Z",
+              "end": "2026-12-18T09:17:13Z",
+              "status": "SUCCESS",
+              "rows_in": 335,
+              "rows_out": 335,
+              "duration_sec": 73.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003328",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T09:16:00Z",
+              "end": "2026-12-18T09:17:00Z",
+              "status": "SUCCESS",
+              "rows_in": 335,
+              "rows_out": 335,
+              "duration_sec": 60.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003329",
+              "job": "sync_inventory",
+              "start": "2026-12-18T09:16:00Z",
+              "end": "2026-12-18T09:16:34Z",
+              "status": "SUCCESS",
+              "rows_in": 6996,
+              "rows_out": 6996,
+              "duration_sec": 34.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003330",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T09:16:00Z",
+              "end": "2026-12-18T09:16:22Z",
+              "status": "SUCCESS",
+              "rows_in": 6996,
+              "rows_out": 6996,
+              "duration_sec": 22.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003331",
+              "job": "ingest_orders",
+              "start": "2026-12-18T09:31:00Z",
+              "end": "2026-12-18T09:31:46Z",
+              "status": "SUCCESS",
+              "rows_in": 190,
+              "rows_out": 190,
+              "duration_sec": 46.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003332",
+              "job": "transform_orders",
+              "start": "2026-12-18T09:31:00Z",
+              "end": "2026-12-18T09:32:17Z",
+              "status": "SUCCESS",
+              "rows_in": 190,
+              "rows_out": 190,
+              "duration_sec": 77.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003333",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T09:31:00Z",
+              "end": "2026-12-18T09:31:55Z",
+              "status": "SUCCESS",
+              "rows_in": 190,
+              "rows_out": 190,
+              "duration_sec": 55.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003334",
+              "job": "sync_inventory",
+              "start": "2026-12-18T09:31:00Z",
+              "end": "2026-12-18T09:31:30Z",
+              "status": "SUCCESS",
+              "rows_in": 7024,
+              "rows_out": 7024,
+              "duration_sec": 30.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003335",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T09:31:00Z",
+              "end": "2026-12-18T09:31:27Z",
+              "status": "SUCCESS",
+              "rows_in": 7024,
+              "rows_out": 7024,
+              "duration_sec": 27.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003336",
+              "job": "ingest_orders",
+              "start": "2026-12-18T09:46:00Z",
+              "end": "2026-12-18T09:46:46Z",
+              "status": "SUCCESS",
+              "rows_in": 351,
+              "rows_out": 351,
+              "duration_sec": 46.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003337",
+              "job": "transform_orders",
+              "start": "2026-12-18T09:46:00Z",
+              "end": "2026-12-18T09:47:22Z",
+              "status": "SUCCESS",
+              "rows_in": 351,
+              "rows_out": 351,
+              "duration_sec": 82.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003338",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T09:46:00Z",
+              "end": "2026-12-18T09:46:53Z",
+              "status": "SUCCESS",
+              "rows_in": 351,
+              "rows_out": 351,
+              "duration_sec": 53.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003339",
+              "job": "sync_inventory",
+              "start": "2026-12-18T09:46:00Z",
+              "end": "2026-12-18T09:46:34Z",
+              "status": "SUCCESS",
+              "rows_in": 6819,
+              "rows_out": 6819,
+              "duration_sec": 34.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003340",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T09:46:00Z",
+              "end": "2026-12-18T09:46:25Z",
+              "status": "SUCCESS",
+              "rows_in": 6819,
+              "rows_out": 6819,
+              "duration_sec": 25.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003341",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:47Z",
+              "status": "SUCCESS",
+              "rows_in": 349,
+              "rows_out": 349,
+              "duration_sec": 47.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003342",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:02:09Z",
+              "status": "SUCCESS",
+              "rows_in": 349,
+              "rows_out": 349,
+              "duration_sec": 69.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003343",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:52Z",
+              "status": "SUCCESS",
+              "rows_in": 349,
+              "rows_out": 349,
+              "duration_sec": 52.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003344",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:33Z",
+              "status": "SUCCESS",
+              "rows_in": 7010,
+              "rows_out": 7010,
+              "duration_sec": 33.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003345",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:27Z",
+              "status": "SUCCESS",
+              "rows_in": 7010,
+              "rows_out": 7010,
+              "duration_sec": 27.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003346",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:43Z",
+              "status": "SUCCESS",
+              "rows_in": 310,
+              "rows_out": 310,
+              "duration_sec": 43.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003347",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:17:18Z",
+              "status": "SUCCESS",
+              "rows_in": 310,
+              "rows_out": 310,
+              "duration_sec": 78.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003348",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:57Z",
+              "status": "SUCCESS",
+              "rows_in": 310,
+              "rows_out": 310,
+              "duration_sec": 57.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003349",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:34Z",
+              "status": "SUCCESS",
+              "rows_in": 6695,
+              "rows_out": 6695,
+              "duration_sec": 34.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003350",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:24Z",
+              "status": "SUCCESS",
+              "rows_in": 6695,
+              "rows_out": 6695,
+              "duration_sec": 24.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003351",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:42Z",
+              "status": "SUCCESS",
+              "rows_in": 267,
+              "rows_out": 267,
+              "duration_sec": 42.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003352",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:32:15Z",
+              "status": "SUCCESS",
+              "rows_in": 267,
+              "rows_out": 267,
+              "duration_sec": 75.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003353",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:54Z",
+              "status": "SUCCESS",
+              "rows_in": 267,
+              "rows_out": 267,
+              "duration_sec": 54.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003354",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:31Z",
+              "status": "SUCCESS",
+              "rows_in": 7122,
+              "rows_out": 7122,
+              "duration_sec": 31.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003355",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:25Z",
+              "status": "SUCCESS",
+              "rows_in": 7122,
+              "rows_out": 7122,
+              "duration_sec": 25.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003356",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:44Z",
+              "status": "SUCCESS",
+              "rows_in": 363,
+              "rows_out": 363,
+              "duration_sec": 44.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003357",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:47:17Z",
+              "status": "SUCCESS",
+              "rows_in": 363,
+              "rows_out": 363,
+              "duration_sec": 77.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003358",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:54Z",
+              "status": "SUCCESS",
+              "rows_in": 363,
+              "rows_out": 363,
+              "duration_sec": 54.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003359",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:37Z",
+              "status": "SUCCESS",
+              "rows_in": 7218,
+              "rows_out": 7218,
+              "duration_sec": 37.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003360",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:24Z",
+              "status": "SUCCESS",
+              "rows_in": 7218,
+              "rows_out": 7218,
+              "duration_sec": 24.0,
+              "rows_out_in_ratio": 1.0
+            }
+          ]
+        },
+        "result_hash": "75bfc5b2f1e1dd79",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 1.655
+      },
+      {
+        "evidence_id": "E5",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "warehouse",
+          "metric": "warehouse_cpu_pct",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:warehouse.warehouse_cpu_pct",
+        "summary": "warehouse.warehouse_cpu_pct over last 180m: current_mean=44.3431 vs baseline_median=45.1833 (z=-0.24, -1.7%).",
+        "data": {
+          "component": "warehouse",
+          "metric": "warehouse_cpu_pct",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 45.1833,
+          "baseline_mean": 45.1186,
+          "baseline_robust_sigma": 3.4833,
+          "current_mean": 44.3431,
+          "current_median": 44.2385,
+          "current_min": 35.4882,
+          "current_max": 55.5982,
+          "z_score": -0.24,
+          "pct_change": -1.72
+        },
+        "result_hash": "c90b954de8ad2c68",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 31.179
+      },
+      {
+        "evidence_id": "E6",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "warehouse",
+          "metric": "query_queue_depth",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:warehouse.query_queue_depth",
+        "summary": "warehouse.query_queue_depth over last 180m: current_mean=2.3094 vs baseline_median=2.0 (z=0.21, -1.9%).",
+        "data": {
+          "component": "warehouse",
+          "metric": "query_queue_depth",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 2.0,
+          "baseline_mean": 2.3542,
+          "baseline_robust_sigma": 1.4826,
+          "current_mean": 2.3094,
+          "current_median": 2.0,
+          "current_min": 1.0,
+          "current_max": 4.0,
+          "z_score": 0.21,
+          "pct_change": -1.9
+        },
+        "result_hash": "cb22eb4459c00dd4",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 32.73
+      },
+      {
+        "evidence_id": "E7",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "sync_inventory",
+          "metric": "job_duration_sec",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:sync_inventory.job_duration_sec",
+        "summary": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0996 vs baseline_median=33.3762 (z=-0.14, -0.7%).",
+        "data": {
+          "component": "sync_inventory",
+          "metric": "job_duration_sec",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 33.3762,
+          "baseline_mean": 33.3407,
+          "baseline_robust_sigma": 2.0306,
+          "current_mean": 33.0996,
+          "current_median": 33.1431,
+          "current_min": 28.7346,
+          "current_max": 38.9566,
+          "z_score": -0.14,
+          "pct_change": -0.72
+        },
+        "result_hash": "bf7f84690b3c8593",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 36.809
+      },
+      {
+        "evidence_id": "E8",
+        "tool": "run_select",
+        "args": {
+          "sql": "SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T08:30:00Z' GROUP BY component ORDER BY avg_lag DESC"
+        },
+        "source": "sqlite:run_select",
+        "summary": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
+        "data": {
+          "executed_sql": "SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T08:30:00Z' GROUP BY component ORDER BY avg_lag DESC LIMIT 200",
+          "columns": [
+            "component",
+            "avg_lag",
+            "max_lag"
+          ],
+          "row_count": 4,
+          "rows": [
+            {
+              "component": "orders_raw_p1",
+              "avg_lag": 16.61,
+              "max_lag": 23.37
+            },
+            {
+              "component": "orders_raw_p2",
+              "avg_lag": 15.88,
+              "max_lag": 22.83
+            },
+            {
+              "component": "orders_raw_p0",
+              "avg_lag": 15.09,
+              "max_lag": 22.03
+            },
+            {
+              "component": "orders_raw_p3",
+              "avg_lag": 14.82,
+              "max_lag": 20.34
+            }
+          ]
+        },
+        "result_hash": "f17c9c7736f52fe2",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 75.99
+      },
+      {
+        "evidence_id": "E9",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "source_api",
+          "metric": "row_count",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:source_api.row_count",
+        "summary": "source_api.row_count over last 180m: current_mean=200.6038 vs baseline_median=1316.9881 (z=-7.24, -84.7%).",
+        "data": {
+          "component": "source_api",
+          "metric": "row_count",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 1316.9881,
+          "baseline_mean": 1309.3934,
+          "baseline_robust_sigma": 154.1145,
+          "current_mean": 200.6038,
+          "current_median": 18.794,
+          "current_min": 8.6552,
+          "current_max": 1190.0858,
+          "z_score": -7.24,
+          "pct_change": -84.68
+        },
+        "result_hash": "14573dfa5eb6d05d",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 30.989
+      },
+      {
+        "evidence_id": "E10",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "stg_orders",
+          "metric": "null_rate_customer_id",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:stg_orders.null_rate_customer_id",
+        "summary": "stg_orders.null_rate_customer_id over last 180m: current_mean=0.004 vs baseline_median=0.004 (z=-0.01, -0.7%).",
+        "data": {
+          "component": "stg_orders",
+          "metric": "null_rate_customer_id",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 0.004,
+          "baseline_mean": 0.004,
+          "baseline_robust_sigma": 0.0012,
+          "current_mean": 0.004,
+          "current_median": 0.0039,
+          "current_min": 0.0008,
+          "current_max": 0.0071,
+          "z_score": -0.01,
+          "pct_change": -0.68
+        },
+        "result_hash": "e9c915631ee63e38",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 71.565
+      },
+      {
+        "evidence_id": "E11",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "fct_orders",
+          "metric": "duplicate_rate",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:fct_orders.duplicate_rate",
+        "summary": "fct_orders.duplicate_rate over last 180m: current_mean=0.0021 vs baseline_median=0.002 (z=0.1, +4.4%).",
+        "data": {
+          "component": "fct_orders",
+          "metric": "duplicate_rate",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 0.002,
+          "baseline_mean": 0.002,
+          "baseline_robust_sigma": 0.0008,
+          "current_mean": 0.0021,
+          "current_median": 0.002,
+          "current_min": 0.0,
+          "current_max": 0.0044,
+          "z_score": 0.1,
+          "pct_change": 4.44
+        },
+        "result_hash": "3782a7ff11a35ee9",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 30.452
+      },
+      {
+        "evidence_id": "E12",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "mart_revenue_daily",
+          "metric": "revenue_usd",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:mart_revenue_daily.revenue_usd",
+        "summary": "mart_revenue_daily.revenue_usd over last 180m: current_mean=9585.4 vs baseline_median=63034.3774 (z=-7.12, -84.7%).",
+        "data": {
+          "component": "mart_revenue_daily",
+          "metric": "revenue_usd",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 63034.3774,
+          "baseline_mean": 62589.6901,
+          "baseline_robust_sigma": 7506.6578,
+          "current_mean": 9585.4,
+          "current_median": 946.1912,
+          "current_min": 365.26,
+          "current_max": 56659.263,
+          "z_score": -7.12,
+          "pct_change": -84.69
+        },
+        "result_hash": "2a4333c4e79edab3",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 35.197
+      },
+      {
+        "evidence_id": "E13",
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "orders_raw",
+          "metric": "freshness_lag_sec",
+          "window": "180m"
+        },
+        "source": "baseline_comparison:orders_raw.freshness_lag_sec",
+        "summary": "orders_raw.freshness_lag_sec over last 180m: current_mean=30.2981 vs baseline_median=30.6705 (z=-0.12, -0.7%).",
+        "data": {
+          "component": "orders_raw",
+          "metric": "freshness_lag_sec",
+          "window": "180m",
+          "window_start": "2026-12-18T08:00:00Z",
+          "window_end": "2026-12-18T11:00:00Z",
+          "baseline_median": 30.6705,
+          "baseline_mean": 30.52,
+          "baseline_robust_sigma": 3.0754,
+          "current_mean": 30.2981,
+          "current_median": 30.5079,
+          "current_min": 22.1694,
+          "current_max": 37.8465,
+          "z_score": -0.12,
+          "pct_change": -0.73
+        },
+        "result_hash": "a455d9184fbe0f2a",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 35.024
+      },
+      {
+        "evidence_id": "E14",
+        "tool": "search_logs",
+        "args": {
+          "component": "source_api",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "source": "logs:source_api",
+        "summary": "Found 5 log entries for component='source_api' (query='', level=ANY).",
+        "data": {
+          "component": "source_api",
+          "query": "",
+          "level": null,
+          "count": 5,
+          "truncated": false,
+          "entries": [
+            {
+              "ts": "2026-12-18T08:30:00Z",
+              "level": "ERROR",
+              "component": "source_api",
+              "message": "External partner feed returned 503 Service Unavailable / 0-byte payload; upstream outage ongoing",
+              "trace": {
+                "trace_id": "tr-ext-0",
+                "http_status": 503
+              }
+            },
+            {
+              "ts": "2026-12-18T08:45:00Z",
+              "level": "ERROR",
+              "component": "source_api",
+              "message": "External partner feed returned 503 Service Unavailable / 0-byte payload; upstream outage ongoing",
+              "trace": {
+                "trace_id": "tr-ext-15",
+                "http_status": 503
+              }
+            },
+            {
+              "ts": "2026-12-18T09:15:00Z",
+              "level": "ERROR",
+              "component": "source_api",
+              "message": "External partner feed returned 503 Service Unavailable / 0-byte payload; upstream outage ongoing",
+              "trace": {
+                "trace_id": "tr-ext-45",
+                "http_status": 503
+              }
+            },
+            {
+              "ts": "2026-12-18T10:00:00Z",
+              "level": "ERROR",
+              "component": "source_api",
+              "message": "External partner feed returned 503 Service Unavailable / 0-byte payload; upstream outage ongoing",
+              "trace": {
+                "trace_id": "tr-ext-90",
+                "http_status": 503
+              }
+            },
+            {
+              "ts": "2026-12-18T10:40:00Z",
+              "level": "ERROR",
+              "component": "source_api",
+              "message": "External partner feed returned 503 Service Unavailable / 0-byte payload; upstream outage ongoing",
+              "trace": {
+                "trace_id": "tr-ext-130",
+                "http_status": 503
+              }
+            }
+          ]
+        },
+        "result_hash": "82b2499cc3f8fa34",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 0.967
+      },
+      {
+        "evidence_id": "E15",
+        "tool": "search_logs",
+        "args": {
+          "component": "orders_raw",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "source": "logs:orders_raw",
+        "summary": "Found 0 log entries for component='orders_raw' (query='', level=ANY).",
+        "data": {
+          "component": "orders_raw",
+          "query": "",
+          "level": null,
+          "count": 0,
+          "truncated": false,
+          "entries": []
+        },
+        "result_hash": "87944396ff03044d",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 1.129
+      },
+      {
+        "evidence_id": "E16",
+        "tool": "search_logs",
+        "args": {
+          "component": "stg_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "source": "logs:stg_orders",
+        "summary": "Found 0 log entries for component='stg_orders' (query='', level=ANY).",
+        "data": {
+          "component": "stg_orders",
+          "query": "",
+          "level": null,
+          "count": 0,
+          "truncated": false,
+          "entries": []
+        },
+        "result_hash": "9f901a93e77af2de",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 1.094
+      },
+      {
+        "evidence_id": "E17",
+        "tool": "search_logs",
+        "args": {
+          "component": "transform_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "source": "logs:transform_orders",
+        "summary": "Found 7 log entries for component='transform_orders' (query='', level=ANY).",
+        "data": {
+          "component": "transform_orders",
+          "query": "",
+          "level": null,
+          "count": 7,
+          "truncated": false,
+          "entries": [
+            {
+              "ts": "2026-12-18T08:30:30Z",
+              "level": "INFO",
+              "component": "transform_orders",
+              "message": "Job succeeded with 0 errors; low input row volume propagated from stg_orders",
+              "trace": {
+                "trace_id": "tr-tx-0",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T08:45:30Z",
+              "level": "INFO",
+              "component": "transform_orders",
+              "message": "Job succeeded with 0 errors; low input row volume propagated from stg_orders",
+              "trace": {
+                "trace_id": "tr-tx-15",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T09:02:00Z",
+              "level": "INFO",
+              "component": "transform_orders",
+              "message": "Micro-batch transformation completed within nominal latency bounds",
+              "trace": {
+                "trace_id": "tr-hb-tx-22"
+              }
+            },
+            {
+              "ts": "2026-12-18T09:15:30Z",
+              "level": "INFO",
+              "component": "transform_orders",
+              "message": "Job succeeded with 0 errors; low input row volume propagated from stg_orders",
+              "trace": {
+                "trace_id": "tr-tx-45",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T10:00:30Z",
+              "level": "INFO",
+              "component": "transform_orders",
+              "message": "Job succeeded with 0 errors; low input row volume propagated from stg_orders",
+              "trace": {
+                "trace_id": "tr-tx-90",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T10:02:00Z",
+              "level": "INFO",
+              "component": "transform_orders",
+              "message": "Micro-batch transformation completed within nominal latency bounds",
+              "trace": {
+                "trace_id": "tr-hb-tx-23"
+              }
+            },
+            {
+              "ts": "2026-12-18T10:40:30Z",
+              "level": "INFO",
+              "component": "transform_orders",
+              "message": "Job succeeded with 0 errors; low input row volume propagated from stg_orders",
+              "trace": {
+                "trace_id": "tr-tx-130",
+                "errors": 0
+              }
+            }
+          ]
+        },
+        "result_hash": "b2d7b5966f369c72",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 0.876
+      },
+      {
+        "evidence_id": "E18",
+        "tool": "search_logs",
+        "args": {
+          "component": "fct_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "source": "logs:fct_orders",
+        "summary": "Found 0 log entries for component='fct_orders' (query='', level=ANY).",
+        "data": {
+          "component": "fct_orders",
+          "query": "",
+          "level": null,
+          "count": 0,
+          "truncated": false,
+          "entries": []
+        },
+        "result_hash": "44a17a4cf5bc9438",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 0.743
+      },
+      {
+        "evidence_id": "E19",
+        "tool": "search_logs",
+        "args": {
+          "component": "warehouse",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "source": "logs:warehouse",
+        "summary": "Found 0 log entries for component='warehouse' (query='', level=ANY).",
+        "data": {
+          "component": "warehouse",
+          "query": "",
+          "level": null,
+          "count": 0,
+          "truncated": false,
+          "entries": []
+        },
+        "result_hash": "055db60bfee713cc",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 0.82
+      },
+      {
+        "evidence_id": "E20",
+        "tool": "search_logs",
+        "args": {
+          "component": "ingest_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "source": "logs:ingest_orders",
+        "summary": "Found 7 log entries for component='ingest_orders' (query='', level=ANY).",
+        "data": {
+          "component": "ingest_orders",
+          "query": "",
+          "level": null,
+          "count": 7,
+          "truncated": false,
+          "entries": [
+            {
+              "ts": "2026-12-18T08:30:15Z",
+              "level": "INFO",
+              "component": "ingest_orders",
+              "message": "Batch completed cleanly with 0 errors; received only ~18 records from orders_raw",
+              "trace": {
+                "trace_id": "tr-ing-0",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T08:45:15Z",
+              "level": "INFO",
+              "component": "ingest_orders",
+              "message": "Batch completed cleanly with 0 errors; received only ~18 records from orders_raw",
+              "trace": {
+                "trace_id": "tr-ing-15",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T09:00:00Z",
+              "level": "INFO",
+              "component": "ingest_orders",
+              "message": "Checkpoint committed cleanly for orders_raw consumer group",
+              "trace": {
+                "trace_id": "tr-hb-ing-22"
+              }
+            },
+            {
+              "ts": "2026-12-18T09:15:15Z",
+              "level": "INFO",
+              "component": "ingest_orders",
+              "message": "Batch completed cleanly with 0 errors; received only ~18 records from orders_raw",
+              "trace": {
+                "trace_id": "tr-ing-45",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T10:00:00Z",
+              "level": "INFO",
+              "component": "ingest_orders",
+              "message": "Checkpoint committed cleanly for orders_raw consumer group",
+              "trace": {
+                "trace_id": "tr-hb-ing-23"
+              }
+            },
+            {
+              "ts": "2026-12-18T10:00:15Z",
+              "level": "INFO",
+              "component": "ingest_orders",
+              "message": "Batch completed cleanly with 0 errors; received only ~18 records from orders_raw",
+              "trace": {
+                "trace_id": "tr-ing-90",
+                "errors": 0
+              }
+            },
+            {
+              "ts": "2026-12-18T10:40:15Z",
+              "level": "INFO",
+              "component": "ingest_orders",
+              "message": "Batch completed cleanly with 0 errors; received only ~18 records from orders_raw",
+              "trace": {
+                "trace_id": "tr-ing-130",
+                "errors": 0
+              }
+            }
+          ]
+        },
+        "result_hash": "d160a505a1638fb1",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 1.189
+      },
+      {
+        "evidence_id": "E21",
+        "tool": "get_job_runs",
+        "args": {
+          "job": "*",
+          "start": "2026-12-18T10:00:00Z",
+          "end": "2026-12-18T11:00:00Z"
+        },
+        "source": "job_runs:*",
+        "summary": "Found 20 job_runs for job='*' (0 failures) in [2026-12-18T10:00:00Z, 2026-12-18T11:00:00Z].",
+        "data": {
+          "job": "*",
+          "start": "2026-12-18T10:00:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "count": 20,
+          "failures": 0,
+          "runs": [
+            {
+              "run_id": "run_003341",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:47Z",
+              "status": "SUCCESS",
+              "rows_in": 349,
+              "rows_out": 349,
+              "duration_sec": 47.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003342",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:02:09Z",
+              "status": "SUCCESS",
+              "rows_in": 349,
+              "rows_out": 349,
+              "duration_sec": 69.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003343",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:52Z",
+              "status": "SUCCESS",
+              "rows_in": 349,
+              "rows_out": 349,
+              "duration_sec": 52.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003344",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:33Z",
+              "status": "SUCCESS",
+              "rows_in": 7010,
+              "rows_out": 7010,
+              "duration_sec": 33.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003345",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:01:00Z",
+              "end": "2026-12-18T10:01:27Z",
+              "status": "SUCCESS",
+              "rows_in": 7010,
+              "rows_out": 7010,
+              "duration_sec": 27.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003346",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:43Z",
+              "status": "SUCCESS",
+              "rows_in": 310,
+              "rows_out": 310,
+              "duration_sec": 43.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003347",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:17:18Z",
+              "status": "SUCCESS",
+              "rows_in": 310,
+              "rows_out": 310,
+              "duration_sec": 78.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003348",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:57Z",
+              "status": "SUCCESS",
+              "rows_in": 310,
+              "rows_out": 310,
+              "duration_sec": 57.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003349",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:34Z",
+              "status": "SUCCESS",
+              "rows_in": 6695,
+              "rows_out": 6695,
+              "duration_sec": 34.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003350",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:16:00Z",
+              "end": "2026-12-18T10:16:24Z",
+              "status": "SUCCESS",
+              "rows_in": 6695,
+              "rows_out": 6695,
+              "duration_sec": 24.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003351",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:42Z",
+              "status": "SUCCESS",
+              "rows_in": 267,
+              "rows_out": 267,
+              "duration_sec": 42.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003352",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:32:15Z",
+              "status": "SUCCESS",
+              "rows_in": 267,
+              "rows_out": 267,
+              "duration_sec": 75.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003353",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:54Z",
+              "status": "SUCCESS",
+              "rows_in": 267,
+              "rows_out": 267,
+              "duration_sec": 54.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003354",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:31Z",
+              "status": "SUCCESS",
+              "rows_in": 7122,
+              "rows_out": 7122,
+              "duration_sec": 31.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003355",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:31:00Z",
+              "end": "2026-12-18T10:31:25Z",
+              "status": "SUCCESS",
+              "rows_in": 7122,
+              "rows_out": 7122,
+              "duration_sec": 25.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003356",
+              "job": "ingest_orders",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:44Z",
+              "status": "SUCCESS",
+              "rows_in": 363,
+              "rows_out": 363,
+              "duration_sec": 44.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003357",
+              "job": "transform_orders",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:47:17Z",
+              "status": "SUCCESS",
+              "rows_in": 363,
+              "rows_out": 363,
+              "duration_sec": 77.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003358",
+              "job": "build_revenue_mart",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:54Z",
+              "status": "SUCCESS",
+              "rows_in": 363,
+              "rows_out": 363,
+              "duration_sec": 54.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003359",
+              "job": "sync_inventory",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:37Z",
+              "status": "SUCCESS",
+              "rows_in": 7218,
+              "rows_out": 7218,
+              "duration_sec": 37.0,
+              "rows_out_in_ratio": 1.0
+            },
+            {
+              "run_id": "run_003360",
+              "job": "refresh_marketing_dims",
+              "start": "2026-12-18T10:46:00Z",
+              "end": "2026-12-18T10:46:24Z",
+              "status": "SUCCESS",
+              "rows_in": 7218,
+              "rows_out": 7218,
+              "duration_sec": 24.0,
+              "rows_out_in_ratio": 1.0
+            }
+          ]
+        },
+        "result_hash": "7137fc01ff5beeaf",
+        "timestamp": "2026-12-25T10:15:25Z",
+        "duration_ms": 1.56
+      }
+    ],
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_lineage",
+        "args": {
+          "node": "source_api",
+          "direction": "both",
+          "depth": 7
+        },
+        "evidence_id": "E1",
+        "duration_ms": 0.807,
+        "summary": "Lineage for source_api (both, depth=7): upstream=[], downstream=['orders_raw', 'orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 2,
+        "tool": "list_changes",
+        "args": {
+          "start": "2026-12-17T08:30:00Z",
+          "end": "2026-12-18T11:00:00Z"
+        },
+        "evidence_id": "E2",
+        "duration_ms": 0.962,
+        "summary": "Found 2 change_events in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 3,
+        "tool": "get_schema_history",
+        "args": {
+          "table": "*",
+          "start": "2026-12-17T08:30:00Z",
+          "end": "2026-12-18T11:00:00Z"
+        },
+        "evidence_id": "E3",
+        "duration_ms": 0.431,
+        "summary": "Found 0 schema_history events for table='*' in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 4,
+        "tool": "get_job_runs",
+        "args": {
+          "job": "*",
+          "start": "2026-12-18T07:45:00Z",
+          "end": "2026-12-18T11:00:00Z"
+        },
+        "evidence_id": "E4",
+        "duration_ms": 1.655,
+        "summary": "Found 65 job_runs for job='*' (0 failures) in [2026-12-18T07:45:00Z, 2026-12-18T11:00:00Z].",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 5,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "warehouse",
+          "metric": "warehouse_cpu_pct",
+          "window": "180m"
+        },
+        "evidence_id": "E5",
+        "duration_ms": 31.179,
+        "summary": "warehouse.warehouse_cpu_pct over last 180m: current_mean=44.3431 vs baseline_median=45.1833 (z=-0.24, -1.7%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 6,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "warehouse",
+          "metric": "query_queue_depth",
+          "window": "180m"
+        },
+        "evidence_id": "E6",
+        "duration_ms": 32.73,
+        "summary": "warehouse.query_queue_depth over last 180m: current_mean=2.3094 vs baseline_median=2.0 (z=0.21, -1.9%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 7,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "sync_inventory",
+          "metric": "job_duration_sec",
+          "window": "180m"
+        },
+        "evidence_id": "E7",
+        "duration_ms": 36.809,
+        "summary": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0996 vs baseline_median=33.3762 (z=-0.14, -0.7%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 8,
+        "tool": "run_select",
+        "args": {
+          "sql": "SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T08:30:00Z' GROUP BY component ORDER BY avg_lag DESC"
+        },
+        "evidence_id": "E8",
+        "duration_ms": 75.99,
+        "summary": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 9,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "source_api",
+          "metric": "row_count",
+          "window": "180m"
+        },
+        "evidence_id": "E9",
+        "duration_ms": 30.989,
+        "summary": "source_api.row_count over last 180m: current_mean=200.6038 vs baseline_median=1316.9881 (z=-7.24, -84.7%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 10,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "stg_orders",
+          "metric": "null_rate_customer_id",
+          "window": "180m"
+        },
+        "evidence_id": "E10",
+        "duration_ms": 71.565,
+        "summary": "stg_orders.null_rate_customer_id over last 180m: current_mean=0.004 vs baseline_median=0.004 (z=-0.01, -0.7%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 11,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "fct_orders",
+          "metric": "duplicate_rate",
+          "window": "180m"
+        },
+        "evidence_id": "E11",
+        "duration_ms": 30.452,
+        "summary": "fct_orders.duplicate_rate over last 180m: current_mean=0.0021 vs baseline_median=0.002 (z=0.1, +4.4%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 12,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "mart_revenue_daily",
+          "metric": "revenue_usd",
+          "window": "180m"
+        },
+        "evidence_id": "E12",
+        "duration_ms": 35.197,
+        "summary": "mart_revenue_daily.revenue_usd over last 180m: current_mean=9585.4 vs baseline_median=63034.3774 (z=-7.12, -84.7%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 13,
+        "tool": "compare_to_baseline",
+        "args": {
+          "component": "orders_raw",
+          "metric": "freshness_lag_sec",
+          "window": "180m"
+        },
+        "evidence_id": "E13",
+        "duration_ms": 35.024,
+        "summary": "orders_raw.freshness_lag_sec over last 180m: current_mean=30.2981 vs baseline_median=30.6705 (z=-0.12, -0.7%).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 14,
+        "tool": "search_logs",
+        "args": {
+          "component": "source_api",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "evidence_id": "E14",
+        "duration_ms": 0.967,
+        "summary": "Found 5 log entries for component='source_api' (query='', level=ANY).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 15,
+        "tool": "search_logs",
+        "args": {
+          "component": "orders_raw",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "evidence_id": "E15",
+        "duration_ms": 1.129,
+        "summary": "Found 0 log entries for component='orders_raw' (query='', level=ANY).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 16,
+        "tool": "search_logs",
+        "args": {
+          "component": "stg_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "evidence_id": "E16",
+        "duration_ms": 1.094,
+        "summary": "Found 0 log entries for component='stg_orders' (query='', level=ANY).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 17,
+        "tool": "search_logs",
+        "args": {
+          "component": "transform_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "evidence_id": "E17",
+        "duration_ms": 0.876,
+        "summary": "Found 7 log entries for component='transform_orders' (query='', level=ANY).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 18,
+        "tool": "search_logs",
+        "args": {
+          "component": "fct_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "evidence_id": "E18",
+        "duration_ms": 0.743,
+        "summary": "Found 0 log entries for component='fct_orders' (query='', level=ANY).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 19,
+        "tool": "search_logs",
+        "args": {
+          "component": "warehouse",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "evidence_id": "E19",
+        "duration_ms": 0.82,
+        "summary": "Found 0 log entries for component='warehouse' (query='', level=ANY).",
+        "hypothesis_updates": []
+      },
+      {
+        "step": 20,
+        "tool": "search_logs",
+        "args": {
+          "component": "ingest_orders",
+          "query": "",
+          "start": "2026-12-18T08:15:00Z",
+          "end": "2026-12-18T11:00:00Z",
+          "limit": 15
+        },
+        "evidence_id": "E20",
+        "duration_ms": 1.189,
+        "summary": "Found 7 log entries for component='ingest_orders' (query='', level=ANY).",
+        "hypothesis_updates": []
+      }
+    ],
+    "total_tool_calls": 20,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cost_usd": 0.0,
+    "runtime_sec": 0.445,
+    "fallback_reason": null,
+    "security_findings": [],
+    "llm_summary": null,
+    "llm_root_cause": null,
+    "llm_category": null,
+    "llm_where_component": null,
+    "llm_why": null,
+    "llm_confidence": null,
+    "llm_unknowns": [],
+    "llm_recommended_actions": []
   },
   "hypothesis_board_evolution": [
     {
@@ -1634,7 +3860,7 @@
         "depth": 7
       },
       "evidence_id": "E1",
-      "duration_ms": 0.944,
+      "duration_ms": 0.807,
       "summary": "Lineage for source_api (both, depth=7): upstream=[], downstream=['orders_raw', 'orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
       "hypothesis_updates": []
     },
@@ -1646,7 +3872,7 @@
         "end": "2026-12-18T11:00:00Z"
       },
       "evidence_id": "E2",
-      "duration_ms": 0.675,
+      "duration_ms": 0.962,
       "summary": "Found 2 change_events in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
       "hypothesis_updates": []
     },
@@ -1659,7 +3885,7 @@
         "end": "2026-12-18T11:00:00Z"
       },
       "evidence_id": "E3",
-      "duration_ms": 0.686,
+      "duration_ms": 0.431,
       "summary": "Found 0 schema_history events for table='*' in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
       "hypothesis_updates": []
     },
@@ -1672,7 +3898,7 @@
         "end": "2026-12-18T11:00:00Z"
       },
       "evidence_id": "E4",
-      "duration_ms": 6.336,
+      "duration_ms": 1.655,
       "summary": "Found 65 job_runs for job='*' (0 failures) in [2026-12-18T07:45:00Z, 2026-12-18T11:00:00Z].",
       "hypothesis_updates": []
     },
@@ -1685,7 +3911,7 @@
         "window": "180m"
       },
       "evidence_id": "E5",
-      "duration_ms": 49.367,
+      "duration_ms": 31.179,
       "summary": "warehouse.warehouse_cpu_pct over last 180m: current_mean=44.3431 vs baseline_median=45.1833 (z=-0.24, -1.7%).",
       "hypothesis_updates": []
     },
@@ -1698,7 +3924,7 @@
         "window": "180m"
       },
       "evidence_id": "E6",
-      "duration_ms": 59.217,
+      "duration_ms": 32.73,
       "summary": "warehouse.query_queue_depth over last 180m: current_mean=2.3094 vs baseline_median=2.0 (z=0.21, -1.9%).",
       "hypothesis_updates": []
     },
@@ -1711,7 +3937,7 @@
         "window": "180m"
       },
       "evidence_id": "E7",
-      "duration_ms": 52.579,
+      "duration_ms": 36.809,
       "summary": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0996 vs baseline_median=33.3762 (z=-0.14, -0.7%).",
       "hypothesis_updates": []
     },
@@ -1722,7 +3948,7 @@
         "sql": "SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T08:30:00Z' GROUP BY component ORDER BY avg_lag DESC"
       },
       "evidence_id": "E8",
-      "duration_ms": 99.111,
+      "duration_ms": 75.99,
       "summary": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
       "hypothesis_updates": []
     },
@@ -1735,7 +3961,7 @@
         "window": "180m"
       },
       "evidence_id": "E9",
-      "duration_ms": 44.518,
+      "duration_ms": 30.989,
       "summary": "source_api.row_count over last 180m: current_mean=200.6038 vs baseline_median=1316.9881 (z=-7.24, -84.7%).",
       "hypothesis_updates": []
     },
@@ -1748,7 +3974,7 @@
         "window": "180m"
       },
       "evidence_id": "E10",
-      "duration_ms": 84.666,
+      "duration_ms": 71.565,
       "summary": "stg_orders.null_rate_customer_id over last 180m: current_mean=0.004 vs baseline_median=0.004 (z=-0.01, -0.7%).",
       "hypothesis_updates": []
     },
@@ -1761,7 +3987,7 @@
         "window": "180m"
       },
       "evidence_id": "E11",
-      "duration_ms": 44.236,
+      "duration_ms": 30.452,
       "summary": "fct_orders.duplicate_rate over last 180m: current_mean=0.0021 vs baseline_median=0.002 (z=0.1, +4.4%).",
       "hypothesis_updates": []
     },
@@ -1774,7 +4000,7 @@
         "window": "180m"
       },
       "evidence_id": "E12",
-      "duration_ms": 42.062,
+      "duration_ms": 35.197,
       "summary": "mart_revenue_daily.revenue_usd over last 180m: current_mean=9585.4 vs baseline_median=63034.3774 (z=-7.12, -84.7%).",
       "hypothesis_updates": []
     },
@@ -1787,7 +4013,7 @@
         "window": "180m"
       },
       "evidence_id": "E13",
-      "duration_ms": 47.462,
+      "duration_ms": 35.024,
       "summary": "orders_raw.freshness_lag_sec over last 180m: current_mean=30.2981 vs baseline_median=30.6705 (z=-0.12, -0.7%).",
       "hypothesis_updates": []
     },
@@ -1802,7 +4028,7 @@
         "limit": 15
       },
       "evidence_id": "E14",
-      "duration_ms": 2.491,
+      "duration_ms": 0.967,
       "summary": "Found 5 log entries for component='source_api' (query='', level=ANY).",
       "hypothesis_updates": []
     },
@@ -1817,7 +4043,7 @@
         "limit": 15
       },
       "evidence_id": "E15",
-      "duration_ms": 0.953,
+      "duration_ms": 1.129,
       "summary": "Found 0 log entries for component='orders_raw' (query='', level=ANY).",
       "hypothesis_updates": []
     },
@@ -1832,7 +4058,7 @@
         "limit": 15
       },
       "evidence_id": "E16",
-      "duration_ms": 0.876,
+      "duration_ms": 1.094,
       "summary": "Found 0 log entries for component='stg_orders' (query='', level=ANY).",
       "hypothesis_updates": []
     },
@@ -1847,7 +4073,7 @@
         "limit": 15
       },
       "evidence_id": "E17",
-      "duration_ms": 1.257,
+      "duration_ms": 0.876,
       "summary": "Found 7 log entries for component='transform_orders' (query='', level=ANY).",
       "hypothesis_updates": []
     },
@@ -1862,7 +4088,7 @@
         "limit": 15
       },
       "evidence_id": "E18",
-      "duration_ms": 1.015,
+      "duration_ms": 0.743,
       "summary": "Found 0 log entries for component='fct_orders' (query='', level=ANY).",
       "hypothesis_updates": []
     },
@@ -1877,7 +4103,7 @@
         "limit": 15
       },
       "evidence_id": "E19",
-      "duration_ms": 1.112,
+      "duration_ms": 0.82,
       "summary": "Found 0 log entries for component='warehouse' (query='', level=ANY).",
       "hypothesis_updates": []
     },
@@ -1892,282 +4118,9 @@
         "limit": 15
       },
       "evidence_id": "E20",
-      "duration_ms": 1.263,
+      "duration_ms": 1.189,
       "summary": "Found 7 log entries for component='ingest_orders' (query='', level=ANY).",
       "hypothesis_updates": []
-    }
-  ],
-  "evidence": [
-    {
-      "evidence_id": "E1",
-      "tool": "get_lineage",
-      "args": {
-        "node": "source_api",
-        "direction": "both",
-        "depth": 7
-      },
-      "source": "lineage:source_api",
-      "summary": "Lineage for source_api (both, depth=7): upstream=[], downstream=['orders_raw', 'orders_raw_p0', 'orders_raw_p1', 'orders_raw_p2', 'orders_raw_p3', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
-      "result_hash": "002b9f94f0ed7e3e",
-      "duration_ms": 0.944
-    },
-    {
-      "evidence_id": "E2",
-      "tool": "list_changes",
-      "args": {
-        "start": "2026-12-17T08:30:00Z",
-        "end": "2026-12-18T11:00:00Z"
-      },
-      "source": "change_events:all",
-      "summary": "Found 2 change_events in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
-      "result_hash": "f4a122a51a5954e0",
-      "duration_ms": 0.675
-    },
-    {
-      "evidence_id": "E3",
-      "tool": "get_schema_history",
-      "args": {
-        "table": "*",
-        "start": "2026-12-17T08:30:00Z",
-        "end": "2026-12-18T11:00:00Z"
-      },
-      "source": "schema_history:*",
-      "summary": "Found 0 schema_history events for table='*' in [2026-12-17T08:30:00Z, 2026-12-18T11:00:00Z].",
-      "result_hash": "ce78de895ec1422e",
-      "duration_ms": 0.686
-    },
-    {
-      "evidence_id": "E4",
-      "tool": "get_job_runs",
-      "args": {
-        "job": "*",
-        "start": "2026-12-18T07:45:00Z",
-        "end": "2026-12-18T11:00:00Z"
-      },
-      "source": "job_runs:*",
-      "summary": "Found 65 job_runs for job='*' (0 failures) in [2026-12-18T07:45:00Z, 2026-12-18T11:00:00Z].",
-      "result_hash": "75bfc5b2f1e1dd79",
-      "duration_ms": 6.336
-    },
-    {
-      "evidence_id": "E5",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "warehouse",
-        "metric": "warehouse_cpu_pct",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:warehouse.warehouse_cpu_pct",
-      "summary": "warehouse.warehouse_cpu_pct over last 180m: current_mean=44.3431 vs baseline_median=45.1833 (z=-0.24, -1.7%).",
-      "result_hash": "c90b954de8ad2c68",
-      "duration_ms": 49.367
-    },
-    {
-      "evidence_id": "E6",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "warehouse",
-        "metric": "query_queue_depth",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:warehouse.query_queue_depth",
-      "summary": "warehouse.query_queue_depth over last 180m: current_mean=2.3094 vs baseline_median=2.0 (z=0.21, -1.9%).",
-      "result_hash": "cb22eb4459c00dd4",
-      "duration_ms": 59.217
-    },
-    {
-      "evidence_id": "E7",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "sync_inventory",
-        "metric": "job_duration_sec",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:sync_inventory.job_duration_sec",
-      "summary": "sync_inventory.job_duration_sec over last 180m: current_mean=33.0996 vs baseline_median=33.3762 (z=-0.14, -0.7%).",
-      "result_hash": "bf7f84690b3c8593",
-      "duration_ms": 52.579
-    },
-    {
-      "evidence_id": "E8",
-      "tool": "run_select",
-      "args": {
-        "sql": "SELECT component, ROUND(AVG(value), 2) AS avg_lag, ROUND(MAX(value), 2) AS max_lag FROM metrics_timeseries WHERE metric = 'kafka_partition_lag' AND component LIKE 'orders_raw_p%' AND ts >= '2026-12-18T08:30:00Z' GROUP BY component ORDER BY avg_lag DESC"
-      },
-      "source": "sqlite:run_select",
-      "summary": "Executed validated SELECT returning 4 rows (cols=['component', 'avg_lag', 'max_lag']).",
-      "result_hash": "f17c9c7736f52fe2",
-      "duration_ms": 99.111
-    },
-    {
-      "evidence_id": "E9",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "source_api",
-        "metric": "row_count",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:source_api.row_count",
-      "summary": "source_api.row_count over last 180m: current_mean=200.6038 vs baseline_median=1316.9881 (z=-7.24, -84.7%).",
-      "result_hash": "14573dfa5eb6d05d",
-      "duration_ms": 44.518
-    },
-    {
-      "evidence_id": "E10",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "stg_orders",
-        "metric": "null_rate_customer_id",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:stg_orders.null_rate_customer_id",
-      "summary": "stg_orders.null_rate_customer_id over last 180m: current_mean=0.004 vs baseline_median=0.004 (z=-0.01, -0.7%).",
-      "result_hash": "e9c915631ee63e38",
-      "duration_ms": 84.666
-    },
-    {
-      "evidence_id": "E11",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "fct_orders",
-        "metric": "duplicate_rate",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:fct_orders.duplicate_rate",
-      "summary": "fct_orders.duplicate_rate over last 180m: current_mean=0.0021 vs baseline_median=0.002 (z=0.1, +4.4%).",
-      "result_hash": "3782a7ff11a35ee9",
-      "duration_ms": 44.236
-    },
-    {
-      "evidence_id": "E12",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "mart_revenue_daily",
-        "metric": "revenue_usd",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:mart_revenue_daily.revenue_usd",
-      "summary": "mart_revenue_daily.revenue_usd over last 180m: current_mean=9585.4 vs baseline_median=63034.3774 (z=-7.12, -84.7%).",
-      "result_hash": "2a4333c4e79edab3",
-      "duration_ms": 42.062
-    },
-    {
-      "evidence_id": "E13",
-      "tool": "compare_to_baseline",
-      "args": {
-        "component": "orders_raw",
-        "metric": "freshness_lag_sec",
-        "window": "180m"
-      },
-      "source": "baseline_comparison:orders_raw.freshness_lag_sec",
-      "summary": "orders_raw.freshness_lag_sec over last 180m: current_mean=30.2981 vs baseline_median=30.6705 (z=-0.12, -0.7%).",
-      "result_hash": "a455d9184fbe0f2a",
-      "duration_ms": 47.462
-    },
-    {
-      "evidence_id": "E14",
-      "tool": "search_logs",
-      "args": {
-        "component": "source_api",
-        "query": "",
-        "start": "2026-12-18T08:15:00Z",
-        "end": "2026-12-18T11:00:00Z",
-        "limit": 15
-      },
-      "source": "logs:source_api",
-      "summary": "Found 5 log entries for component='source_api' (query='', level=ANY).",
-      "result_hash": "82b2499cc3f8fa34",
-      "duration_ms": 2.491
-    },
-    {
-      "evidence_id": "E15",
-      "tool": "search_logs",
-      "args": {
-        "component": "orders_raw",
-        "query": "",
-        "start": "2026-12-18T08:15:00Z",
-        "end": "2026-12-18T11:00:00Z",
-        "limit": 15
-      },
-      "source": "logs:orders_raw",
-      "summary": "Found 0 log entries for component='orders_raw' (query='', level=ANY).",
-      "result_hash": "87944396ff03044d",
-      "duration_ms": 0.953
-    },
-    {
-      "evidence_id": "E16",
-      "tool": "search_logs",
-      "args": {
-        "component": "stg_orders",
-        "query": "",
-        "start": "2026-12-18T08:15:00Z",
-        "end": "2026-12-18T11:00:00Z",
-        "limit": 15
-      },
-      "source": "logs:stg_orders",
-      "summary": "Found 0 log entries for component='stg_orders' (query='', level=ANY).",
-      "result_hash": "9f901a93e77af2de",
-      "duration_ms": 0.876
-    },
-    {
-      "evidence_id": "E17",
-      "tool": "search_logs",
-      "args": {
-        "component": "transform_orders",
-        "query": "",
-        "start": "2026-12-18T08:15:00Z",
-        "end": "2026-12-18T11:00:00Z",
-        "limit": 15
-      },
-      "source": "logs:transform_orders",
-      "summary": "Found 7 log entries for component='transform_orders' (query='', level=ANY).",
-      "result_hash": "b2d7b5966f369c72",
-      "duration_ms": 1.257
-    },
-    {
-      "evidence_id": "E18",
-      "tool": "search_logs",
-      "args": {
-        "component": "fct_orders",
-        "query": "",
-        "start": "2026-12-18T08:15:00Z",
-        "end": "2026-12-18T11:00:00Z",
-        "limit": 15
-      },
-      "source": "logs:fct_orders",
-      "summary": "Found 0 log entries for component='fct_orders' (query='', level=ANY).",
-      "result_hash": "44a17a4cf5bc9438",
-      "duration_ms": 1.015
-    },
-    {
-      "evidence_id": "E19",
-      "tool": "search_logs",
-      "args": {
-        "component": "warehouse",
-        "query": "",
-        "start": "2026-12-18T08:15:00Z",
-        "end": "2026-12-18T11:00:00Z",
-        "limit": 15
-      },
-      "source": "logs:warehouse",
-      "summary": "Found 0 log entries for component='warehouse' (query='', level=ANY).",
-      "result_hash": "055db60bfee713cc",
-      "duration_ms": 1.112
-    },
-    {
-      "evidence_id": "E20",
-      "tool": "search_logs",
-      "args": {
-        "component": "ingest_orders",
-        "query": "",
-        "start": "2026-12-18T08:15:00Z",
-        "end": "2026-12-18T11:00:00Z",
-        "limit": 15
-      },
-      "source": "logs:ingest_orders",
-      "summary": "Found 7 log entries for component='ingest_orders' (query='', level=ANY).",
-      "result_hash": "d160a505a1638fb1",
-      "duration_ms": 1.263
     }
   ],
   "diagnosis": {
@@ -2383,14 +4336,1178 @@
       "Contact external source_api partner / check upstream status page for feed restoration.",
       "Prepare replay/backfill window once source_api feed recovers."
     ],
-    "mode": "deterministic",
+    "mode": "offline",
     "total_tool_calls": 20,
-    "generated_at": "2026-12-18T06:30:33Z"
+    "llm_tokens_in": 0,
+    "llm_tokens_out": 0,
+    "llm_cost_usd": 0.0,
+    "llm_runtime_sec": 0.445,
+    "fallback_reason": null,
+    "security_findings": [],
+    "generated_at": "2026-12-25T10:15:25Z"
   },
+  "remediation_plan": {
+    "incident_id": "INC-S4-202612181100",
+    "diagnosis_ref": {
+      "root_cause": "External upstream source_api outage/feed stall dropped incoming event volume by >95% with no internal job failures or internal changes ([E9], [E14], [E4], [E2]).",
+      "category": "upstream_data",
+      "where_component": "source_api",
+      "confidence": 1.0,
+      "confidence_label": "High"
+    },
+    "actions": [
+      {
+        "id": "ACT-001",
+        "rank": 1,
+        "title": "Escalate external HTTP 503 feed outage to source_api partner & prepare replay",
+        "description": "Notify external source_api owners of >95% volume drop and HTTP 503 errors with zero internal job failures, and stage bounded replay upon feed restoration (E14, E2, E20, E4, E9).",
+        "type": "escalate_to_upstream_owner_and_backfill",
+        "risk_level": "Low",
+        "risk_rationale": "Zero internal code changes; avoids misdiagnosing healthy ingest_orders jobs.",
+        "impact": {
+          "affected_assets": [
+            "source_api",
+            "orders_raw",
+            "mart_revenue_daily"
+          ],
+          "downstream_blast_radius": [
+            "orders_raw",
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Accelerates external partner recovery and ensures complete backfill.",
+          "estimated_downtime": "External dependency outage"
+        },
+        "preconditions": [
+          {
+            "name": "no_internal_failures_or_deploys",
+            "description": "Confirm zero internal job failures and no deploys on orders pipeline near onset.",
+            "status": "pass",
+            "verification_detail": "failures=0, matching_deploys=0.",
+            "evidence_ids": [
+              "E21",
+              "E2"
+            ]
+          },
+          {
+            "name": "upstream_volume_drop_confirmed",
+            "description": "Confirm >50% volume drop originates at source_api.",
+            "status": "pass",
+            "verification_detail": "source_api.row_count pct_change=-84.7%.",
+            "evidence_ids": [
+              "E9"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "row_count",
+          "component": "source_api",
+          "baseline_value": 1316.9881,
+          "success_threshold": "Verify source_api.row_count recovers to >= 80% of baseline (1317.0) and downstream freshness_lag_sec < 300s.",
+          "observation_window": "30m",
+          "verifier_role": "partner-integrations-oncall"
+        },
+        "rollback_plan": {
+          "steps": [
+            "Rate-limit or pause replay backfill if catch-up volume saturates Kafka or warehouse capacity."
+          ],
+          "trigger_conditions": [
+            "source_api.row_count worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "partner-integrations-oncall",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "20m escalation + partner SLA",
+        "suggested_owner": "partner-integrations-oncall",
+        "supporting_evidence_ids": [
+          "E14",
+          "E2",
+          "E20",
+          "E4",
+          "E9"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "ACT-002",
+        "rank": 2,
+        "title": "Annotate downstream revenue mart freshness delay and notify stakeholders",
+        "description": "Hold SLA alerting / notify BI consumers that mart_revenue_daily reflects partial upstream volume pending source_api recovery (E14, E2, E20, E4, E9).",
+        "type": "pause_downstream_jobs_and_notify",
+        "risk_level": "Low",
+        "risk_rationale": "Prevents misleading partial-day revenue decisions by finance/BI teams.",
+        "impact": {
+          "affected_assets": [
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "downstream_blast_radius": [
+            "orders_raw",
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Protects downstream decision-makers from incomplete daily totals.",
+          "estimated_downtime": "Scheduled mart refresh paused"
+        },
+        "preconditions": [
+          {
+            "name": "blast_radius_active",
+            "description": "Confirm downstream assets exist in blast radius.",
+            "status": "pass",
+            "verification_detail": "Downstream assets: ['orders_raw', 'ingest_orders', 'stg_orders', 'transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily']",
+            "evidence_ids": [
+              "E1"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "row_count",
+          "component": "source_api",
+          "baseline_value": 1316.9881,
+          "success_threshold": "Verify no corrupted partitions are published to mart_revenue_daily while upstream fix is pending.",
+          "observation_window": "30m",
+          "verifier_role": "data-platform-oncall"
+        },
+        "rollback_plan": {
+          "steps": [
+            "Unpause build_revenue_mart and trigger incremental catch-up run once upstream data passes quality checks."
+          ],
+          "trigger_conditions": [
+            "source_api.row_count worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "data-platform-oncall",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "10m",
+        "suggested_owner": "data-platform-oncall",
+        "supporting_evidence_ids": [
+          "E14",
+          "E2",
+          "E20",
+          "E4",
+          "E9"
+        ],
+        "confidence": 0.95
+      }
+    ],
+    "no_corrective_action_reason": null,
+    "generated_at": "2026-12-25T10:15:25Z"
+  },
+  "gate_state": "AWAITING_APPROVAL",
+  "gate_history": [
+    {
+      "from_state": null,
+      "to_state": "DETECTED",
+      "timestamp": "2026-12-25T10:15:25Z",
+      "actor": "pulserca.detector",
+      "note": "Incident detected in Stage A."
+    },
+    {
+      "from_state": "DETECTED",
+      "to_state": "INVESTIGATED",
+      "timestamp": "2026-12-25T10:15:25Z",
+      "actor": "pulserca.investigator",
+      "note": "mode=offline"
+    },
+    {
+      "from_state": "INVESTIGATED",
+      "to_state": "DIAGNOSED",
+      "timestamp": "2026-12-25T10:15:25Z",
+      "actor": "pulserca.diagnoser",
+      "note": "confidence=1.0"
+    },
+    {
+      "from_state": "DIAGNOSED",
+      "to_state": "RECOMMENDED",
+      "timestamp": "2026-12-25T10:15:25Z",
+      "actor": "pulserca.recommender",
+      "note": "2 ranked advisory action(s) generated."
+    },
+    {
+      "from_state": "RECOMMENDED",
+      "to_state": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-25T10:15:25Z",
+      "actor": "pulserca.orchestrator",
+      "note": "Automated workflow stopped at human approval gate; 0 writes performed."
+    }
+  ],
+  "db_sha256_before": "b4a33b9024019f5712f07413ebcf6eacae104781e75935a5cd466cacb3b8b947",
+  "db_sha256_after": "b4a33b9024019f5712f07413ebcf6eacae104781e75935a5cd466cacb3b8b947",
+  "telemetry_preview": [
+    {
+      "ts": "2026-12-17T23:01:00Z",
+      "value": 1025.0972
+    },
+    {
+      "ts": "2026-12-17T23:04:00Z",
+      "value": 1022.8657
+    },
+    {
+      "ts": "2026-12-17T23:07:00Z",
+      "value": 976.3261
+    },
+    {
+      "ts": "2026-12-17T23:10:00Z",
+      "value": 986.6814
+    },
+    {
+      "ts": "2026-12-17T23:13:00Z",
+      "value": 958.1385
+    },
+    {
+      "ts": "2026-12-17T23:16:00Z",
+      "value": 977.354
+    },
+    {
+      "ts": "2026-12-17T23:19:00Z",
+      "value": 965.6993
+    },
+    {
+      "ts": "2026-12-17T23:22:00Z",
+      "value": 967.5314
+    },
+    {
+      "ts": "2026-12-17T23:25:00Z",
+      "value": 948.8395
+    },
+    {
+      "ts": "2026-12-17T23:28:00Z",
+      "value": 909.1421
+    },
+    {
+      "ts": "2026-12-17T23:31:00Z",
+      "value": 971.6812
+    },
+    {
+      "ts": "2026-12-17T23:34:00Z",
+      "value": 964.6921
+    },
+    {
+      "ts": "2026-12-17T23:37:00Z",
+      "value": 936.52
+    },
+    {
+      "ts": "2026-12-17T23:40:00Z",
+      "value": 880.3814
+    },
+    {
+      "ts": "2026-12-17T23:43:00Z",
+      "value": 880.6442
+    },
+    {
+      "ts": "2026-12-17T23:46:00Z",
+      "value": 1003.8885
+    },
+    {
+      "ts": "2026-12-17T23:49:00Z",
+      "value": 915.4149
+    },
+    {
+      "ts": "2026-12-17T23:52:00Z",
+      "value": 861.2393
+    },
+    {
+      "ts": "2026-12-17T23:55:00Z",
+      "value": 909.0055
+    },
+    {
+      "ts": "2026-12-17T23:58:00Z",
+      "value": 926.1927
+    },
+    {
+      "ts": "2026-12-18T00:01:00Z",
+      "value": 897.4159
+    },
+    {
+      "ts": "2026-12-18T00:04:00Z",
+      "value": 926.7839
+    },
+    {
+      "ts": "2026-12-18T00:07:00Z",
+      "value": 897.9474
+    },
+    {
+      "ts": "2026-12-18T00:10:00Z",
+      "value": 906.2923
+    },
+    {
+      "ts": "2026-12-18T00:13:00Z",
+      "value": 859.9628
+    },
+    {
+      "ts": "2026-12-18T00:16:00Z",
+      "value": 901.0459
+    },
+    {
+      "ts": "2026-12-18T00:19:00Z",
+      "value": 889.9182
+    },
+    {
+      "ts": "2026-12-18T00:22:00Z",
+      "value": 875.7235
+    },
+    {
+      "ts": "2026-12-18T00:25:00Z",
+      "value": 911.56
+    },
+    {
+      "ts": "2026-12-18T00:28:00Z",
+      "value": 878.8853
+    },
+    {
+      "ts": "2026-12-18T00:31:00Z",
+      "value": 821.2665
+    },
+    {
+      "ts": "2026-12-18T00:34:00Z",
+      "value": 873.501
+    },
+    {
+      "ts": "2026-12-18T00:37:00Z",
+      "value": 863.9078
+    },
+    {
+      "ts": "2026-12-18T00:40:00Z",
+      "value": 816.7162
+    },
+    {
+      "ts": "2026-12-18T00:43:00Z",
+      "value": 849.4073
+    },
+    {
+      "ts": "2026-12-18T00:46:00Z",
+      "value": 847.0821
+    },
+    {
+      "ts": "2026-12-18T00:49:00Z",
+      "value": 867.3583
+    },
+    {
+      "ts": "2026-12-18T00:52:00Z",
+      "value": 817.5737
+    },
+    {
+      "ts": "2026-12-18T00:55:00Z",
+      "value": 837.3894
+    },
+    {
+      "ts": "2026-12-18T00:58:00Z",
+      "value": 835.0174
+    },
+    {
+      "ts": "2026-12-18T01:01:00Z",
+      "value": 844.7041
+    },
+    {
+      "ts": "2026-12-18T01:04:00Z",
+      "value": 781.3473
+    },
+    {
+      "ts": "2026-12-18T01:07:00Z",
+      "value": 847.1292
+    },
+    {
+      "ts": "2026-12-18T01:10:00Z",
+      "value": 864.9638
+    },
+    {
+      "ts": "2026-12-18T01:13:00Z",
+      "value": 830.844
+    },
+    {
+      "ts": "2026-12-18T01:16:00Z",
+      "value": 829.1804
+    },
+    {
+      "ts": "2026-12-18T01:19:00Z",
+      "value": 815.0299
+    },
+    {
+      "ts": "2026-12-18T01:22:00Z",
+      "value": 769.0578
+    },
+    {
+      "ts": "2026-12-18T01:25:00Z",
+      "value": 834.89
+    },
+    {
+      "ts": "2026-12-18T01:28:00Z",
+      "value": 842.0439
+    },
+    {
+      "ts": "2026-12-18T01:31:00Z",
+      "value": 771.7525
+    },
+    {
+      "ts": "2026-12-18T01:34:00Z",
+      "value": 753.3441
+    },
+    {
+      "ts": "2026-12-18T01:37:00Z",
+      "value": 796.8571
+    },
+    {
+      "ts": "2026-12-18T01:40:00Z",
+      "value": 833.209
+    },
+    {
+      "ts": "2026-12-18T01:43:00Z",
+      "value": 803.5836
+    },
+    {
+      "ts": "2026-12-18T01:46:00Z",
+      "value": 795.1574
+    },
+    {
+      "ts": "2026-12-18T01:49:00Z",
+      "value": 810.314
+    },
+    {
+      "ts": "2026-12-18T01:52:00Z",
+      "value": 767.3359
+    },
+    {
+      "ts": "2026-12-18T01:55:00Z",
+      "value": 780.2791
+    },
+    {
+      "ts": "2026-12-18T01:58:00Z",
+      "value": 796.6217
+    },
+    {
+      "ts": "2026-12-18T02:01:00Z",
+      "value": 768.7207
+    },
+    {
+      "ts": "2026-12-18T02:04:00Z",
+      "value": 795.3351
+    },
+    {
+      "ts": "2026-12-18T02:07:00Z",
+      "value": 777.0051
+    },
+    {
+      "ts": "2026-12-18T02:10:00Z",
+      "value": 758.6456
+    },
+    {
+      "ts": "2026-12-18T02:13:00Z",
+      "value": 824.8408
+    },
+    {
+      "ts": "2026-12-18T02:16:00Z",
+      "value": 768.5344
+    },
+    {
+      "ts": "2026-12-18T02:19:00Z",
+      "value": 775.6324
+    },
+    {
+      "ts": "2026-12-18T02:22:00Z",
+      "value": 781.2607
+    },
+    {
+      "ts": "2026-12-18T02:25:00Z",
+      "value": 797.2009
+    },
+    {
+      "ts": "2026-12-18T02:28:00Z",
+      "value": 774.3429
+    },
+    {
+      "ts": "2026-12-18T02:31:00Z",
+      "value": 758.9739
+    },
+    {
+      "ts": "2026-12-18T02:34:00Z",
+      "value": 734.003
+    },
+    {
+      "ts": "2026-12-18T02:37:00Z",
+      "value": 786.8753
+    },
+    {
+      "ts": "2026-12-18T02:40:00Z",
+      "value": 782.9665
+    },
+    {
+      "ts": "2026-12-18T02:43:00Z",
+      "value": 774.5745
+    },
+    {
+      "ts": "2026-12-18T02:46:00Z",
+      "value": 807.0662
+    },
+    {
+      "ts": "2026-12-18T02:49:00Z",
+      "value": 763.0772
+    },
+    {
+      "ts": "2026-12-18T02:52:00Z",
+      "value": 802.9632
+    },
+    {
+      "ts": "2026-12-18T02:55:00Z",
+      "value": 799.41
+    },
+    {
+      "ts": "2026-12-18T02:58:00Z",
+      "value": 814.2848
+    },
+    {
+      "ts": "2026-12-18T03:01:00Z",
+      "value": 802.4938
+    },
+    {
+      "ts": "2026-12-18T03:04:00Z",
+      "value": 834.9544
+    },
+    {
+      "ts": "2026-12-18T03:07:00Z",
+      "value": 772.2061
+    },
+    {
+      "ts": "2026-12-18T03:10:00Z",
+      "value": 785.5301
+    },
+    {
+      "ts": "2026-12-18T03:13:00Z",
+      "value": 737.6721
+    },
+    {
+      "ts": "2026-12-18T03:16:00Z",
+      "value": 768.2585
+    },
+    {
+      "ts": "2026-12-18T03:19:00Z",
+      "value": 780.7902
+    },
+    {
+      "ts": "2026-12-18T03:22:00Z",
+      "value": 773.9505
+    },
+    {
+      "ts": "2026-12-18T03:25:00Z",
+      "value": 795.6452
+    },
+    {
+      "ts": "2026-12-18T03:28:00Z",
+      "value": 747.6985
+    },
+    {
+      "ts": "2026-12-18T03:31:00Z",
+      "value": 796.911
+    },
+    {
+      "ts": "2026-12-18T03:34:00Z",
+      "value": 822.7905
+    },
+    {
+      "ts": "2026-12-18T03:37:00Z",
+      "value": 764.8635
+    },
+    {
+      "ts": "2026-12-18T03:40:00Z",
+      "value": 780.588
+    },
+    {
+      "ts": "2026-12-18T03:43:00Z",
+      "value": 730.0917
+    },
+    {
+      "ts": "2026-12-18T03:46:00Z",
+      "value": 804.1257
+    },
+    {
+      "ts": "2026-12-18T03:49:00Z",
+      "value": 754.2778
+    },
+    {
+      "ts": "2026-12-18T03:52:00Z",
+      "value": 765.7858
+    },
+    {
+      "ts": "2026-12-18T03:55:00Z",
+      "value": 785.1957
+    },
+    {
+      "ts": "2026-12-18T03:58:00Z",
+      "value": 821.4068
+    },
+    {
+      "ts": "2026-12-18T04:01:00Z",
+      "value": 761.9975
+    },
+    {
+      "ts": "2026-12-18T04:04:00Z",
+      "value": 805.4464
+    },
+    {
+      "ts": "2026-12-18T04:07:00Z",
+      "value": 801.4836
+    },
+    {
+      "ts": "2026-12-18T04:10:00Z",
+      "value": 762.5044
+    },
+    {
+      "ts": "2026-12-18T04:13:00Z",
+      "value": 782.5681
+    },
+    {
+      "ts": "2026-12-18T04:16:00Z",
+      "value": 723.4773
+    },
+    {
+      "ts": "2026-12-18T04:19:00Z",
+      "value": 752.0973
+    },
+    {
+      "ts": "2026-12-18T04:22:00Z",
+      "value": 820.9858
+    },
+    {
+      "ts": "2026-12-18T04:25:00Z",
+      "value": 835.245
+    },
+    {
+      "ts": "2026-12-18T04:28:00Z",
+      "value": 813.003
+    },
+    {
+      "ts": "2026-12-18T04:31:00Z",
+      "value": 895.9419
+    },
+    {
+      "ts": "2026-12-18T04:34:00Z",
+      "value": 832.688
+    },
+    {
+      "ts": "2026-12-18T04:37:00Z",
+      "value": 859.3123
+    },
+    {
+      "ts": "2026-12-18T04:40:00Z",
+      "value": 827.755
+    },
+    {
+      "ts": "2026-12-18T04:43:00Z",
+      "value": 900.8277
+    },
+    {
+      "ts": "2026-12-18T04:46:00Z",
+      "value": 822.3946
+    },
+    {
+      "ts": "2026-12-18T04:49:00Z",
+      "value": 850.609
+    },
+    {
+      "ts": "2026-12-18T04:52:00Z",
+      "value": 810.898
+    },
+    {
+      "ts": "2026-12-18T04:55:00Z",
+      "value": 886.6636
+    },
+    {
+      "ts": "2026-12-18T04:58:00Z",
+      "value": 842.7922
+    },
+    {
+      "ts": "2026-12-18T05:01:00Z",
+      "value": 845.4259
+    },
+    {
+      "ts": "2026-12-18T05:04:00Z",
+      "value": 836.2155
+    },
+    {
+      "ts": "2026-12-18T05:07:00Z",
+      "value": 883.2392
+    },
+    {
+      "ts": "2026-12-18T05:10:00Z",
+      "value": 834.5071
+    },
+    {
+      "ts": "2026-12-18T05:13:00Z",
+      "value": 828.728
+    },
+    {
+      "ts": "2026-12-18T05:16:00Z",
+      "value": 827.3925
+    },
+    {
+      "ts": "2026-12-18T05:19:00Z",
+      "value": 865.0816
+    },
+    {
+      "ts": "2026-12-18T05:22:00Z",
+      "value": 880.1772
+    },
+    {
+      "ts": "2026-12-18T05:25:00Z",
+      "value": 857.6917
+    },
+    {
+      "ts": "2026-12-18T05:28:00Z",
+      "value": 866.8148
+    },
+    {
+      "ts": "2026-12-18T05:31:00Z",
+      "value": 865.3968
+    },
+    {
+      "ts": "2026-12-18T05:34:00Z",
+      "value": 901.2977
+    },
+    {
+      "ts": "2026-12-18T05:37:00Z",
+      "value": 874.1839
+    },
+    {
+      "ts": "2026-12-18T05:40:00Z",
+      "value": 895.6313
+    },
+    {
+      "ts": "2026-12-18T05:43:00Z",
+      "value": 877.6629
+    },
+    {
+      "ts": "2026-12-18T05:46:00Z",
+      "value": 865.0622
+    },
+    {
+      "ts": "2026-12-18T05:49:00Z",
+      "value": 872.5684
+    },
+    {
+      "ts": "2026-12-18T05:52:00Z",
+      "value": 912.4676
+    },
+    {
+      "ts": "2026-12-18T05:55:00Z",
+      "value": 862.7279
+    },
+    {
+      "ts": "2026-12-18T05:58:00Z",
+      "value": 890.4691
+    },
+    {
+      "ts": "2026-12-18T06:01:00Z",
+      "value": 901.8934
+    },
+    {
+      "ts": "2026-12-18T06:04:00Z",
+      "value": 897.8445
+    },
+    {
+      "ts": "2026-12-18T06:07:00Z",
+      "value": 918.1884
+    },
+    {
+      "ts": "2026-12-18T06:10:00Z",
+      "value": 897.3169
+    },
+    {
+      "ts": "2026-12-18T06:13:00Z",
+      "value": 902.423
+    },
+    {
+      "ts": "2026-12-18T06:16:00Z",
+      "value": 934.2284
+    },
+    {
+      "ts": "2026-12-18T06:19:00Z",
+      "value": 893.9338
+    },
+    {
+      "ts": "2026-12-18T06:22:00Z",
+      "value": 949.8655
+    },
+    {
+      "ts": "2026-12-18T06:25:00Z",
+      "value": 953.2213
+    },
+    {
+      "ts": "2026-12-18T06:28:00Z",
+      "value": 967.1817
+    },
+    {
+      "ts": "2026-12-18T06:31:00Z",
+      "value": 980.575
+    },
+    {
+      "ts": "2026-12-18T06:34:00Z",
+      "value": 933.5017
+    },
+    {
+      "ts": "2026-12-18T06:37:00Z",
+      "value": 1022.9341
+    },
+    {
+      "ts": "2026-12-18T06:40:00Z",
+      "value": 970.9744
+    },
+    {
+      "ts": "2026-12-18T06:43:00Z",
+      "value": 951.6832
+    },
+    {
+      "ts": "2026-12-18T06:46:00Z",
+      "value": 932.6358
+    },
+    {
+      "ts": "2026-12-18T06:49:00Z",
+      "value": 1021.6175
+    },
+    {
+      "ts": "2026-12-18T06:52:00Z",
+      "value": 979.7729
+    },
+    {
+      "ts": "2026-12-18T06:55:00Z",
+      "value": 977.8844
+    },
+    {
+      "ts": "2026-12-18T06:58:00Z",
+      "value": 978.0077
+    },
+    {
+      "ts": "2026-12-18T07:01:00Z",
+      "value": 1035.5487
+    },
+    {
+      "ts": "2026-12-18T07:04:00Z",
+      "value": 954.747
+    },
+    {
+      "ts": "2026-12-18T07:07:00Z",
+      "value": 1001.2621
+    },
+    {
+      "ts": "2026-12-18T07:10:00Z",
+      "value": 1008.0229
+    },
+    {
+      "ts": "2026-12-18T07:13:00Z",
+      "value": 983.4509
+    },
+    {
+      "ts": "2026-12-18T07:16:00Z",
+      "value": 958.5815
+    },
+    {
+      "ts": "2026-12-18T07:19:00Z",
+      "value": 1024.6204
+    },
+    {
+      "ts": "2026-12-18T07:22:00Z",
+      "value": 1000.2354
+    },
+    {
+      "ts": "2026-12-18T07:25:00Z",
+      "value": 1044.2057
+    },
+    {
+      "ts": "2026-12-18T07:28:00Z",
+      "value": 1037.7717
+    },
+    {
+      "ts": "2026-12-18T07:31:00Z",
+      "value": 1041.968
+    },
+    {
+      "ts": "2026-12-18T07:34:00Z",
+      "value": 1023.979
+    },
+    {
+      "ts": "2026-12-18T07:37:00Z",
+      "value": 1074.2051
+    },
+    {
+      "ts": "2026-12-18T07:40:00Z",
+      "value": 1057.2535
+    },
+    {
+      "ts": "2026-12-18T07:43:00Z",
+      "value": 1070.5702
+    },
+    {
+      "ts": "2026-12-18T07:46:00Z",
+      "value": 1081.463
+    },
+    {
+      "ts": "2026-12-18T07:49:00Z",
+      "value": 1048.1283
+    },
+    {
+      "ts": "2026-12-18T07:52:00Z",
+      "value": 1044.0721
+    },
+    {
+      "ts": "2026-12-18T07:55:00Z",
+      "value": 1058.341
+    },
+    {
+      "ts": "2026-12-18T07:58:00Z",
+      "value": 1091.2705
+    },
+    {
+      "ts": "2026-12-18T08:01:00Z",
+      "value": 1085.9085
+    },
+    {
+      "ts": "2026-12-18T08:04:00Z",
+      "value": 1105.4611
+    },
+    {
+      "ts": "2026-12-18T08:07:00Z",
+      "value": 1080.3806
+    },
+    {
+      "ts": "2026-12-18T08:10:00Z",
+      "value": 1079.9304
+    },
+    {
+      "ts": "2026-12-18T08:13:00Z",
+      "value": 1056.1157
+    },
+    {
+      "ts": "2026-12-18T08:16:00Z",
+      "value": 1111.3819
+    },
+    {
+      "ts": "2026-12-18T08:19:00Z",
+      "value": 1135.8502
+    },
+    {
+      "ts": "2026-12-18T08:22:00Z",
+      "value": 1120.8901
+    },
+    {
+      "ts": "2026-12-18T08:25:00Z",
+      "value": 1190.0858
+    },
+    {
+      "ts": "2026-12-18T08:28:00Z",
+      "value": 1156.3161
+    },
+    {
+      "ts": "2026-12-18T08:31:00Z",
+      "value": 14.6958
+    },
+    {
+      "ts": "2026-12-18T08:34:00Z",
+      "value": 22.0625
+    },
+    {
+      "ts": "2026-12-18T08:37:00Z",
+      "value": 12.3719
+    },
+    {
+      "ts": "2026-12-18T08:40:00Z",
+      "value": 18.1917
+    },
+    {
+      "ts": "2026-12-18T08:43:00Z",
+      "value": 18.309
+    },
+    {
+      "ts": "2026-12-18T08:46:00Z",
+      "value": 13.5074
+    },
+    {
+      "ts": "2026-12-18T08:49:00Z",
+      "value": 17.833
+    },
+    {
+      "ts": "2026-12-18T08:52:00Z",
+      "value": 14.6364
+    },
+    {
+      "ts": "2026-12-18T08:55:00Z",
+      "value": 11.0101
+    },
+    {
+      "ts": "2026-12-18T08:58:00Z",
+      "value": 17.3968
+    },
+    {
+      "ts": "2026-12-18T09:01:00Z",
+      "value": 16.6382
+    },
+    {
+      "ts": "2026-12-18T09:04:00Z",
+      "value": 21.8345
+    },
+    {
+      "ts": "2026-12-18T09:07:00Z",
+      "value": 17.5171
+    },
+    {
+      "ts": "2026-12-18T09:10:00Z",
+      "value": 16.1641
+    },
+    {
+      "ts": "2026-12-18T09:13:00Z",
+      "value": 24.0828
+    },
+    {
+      "ts": "2026-12-18T09:16:00Z",
+      "value": 20.4638
+    },
+    {
+      "ts": "2026-12-18T09:19:00Z",
+      "value": 21.7161
+    },
+    {
+      "ts": "2026-12-18T09:22:00Z",
+      "value": 15.8493
+    },
+    {
+      "ts": "2026-12-18T09:25:00Z",
+      "value": 14.5511
+    },
+    {
+      "ts": "2026-12-18T09:28:00Z",
+      "value": 18.1332
+    },
+    {
+      "ts": "2026-12-18T09:31:00Z",
+      "value": 11.1535
+    },
+    {
+      "ts": "2026-12-18T09:34:00Z",
+      "value": 15.7913
+    },
+    {
+      "ts": "2026-12-18T09:37:00Z",
+      "value": 14.2321
+    },
+    {
+      "ts": "2026-12-18T09:40:00Z",
+      "value": 14.5876
+    },
+    {
+      "ts": "2026-12-18T09:43:00Z",
+      "value": 19.1487
+    },
+    {
+      "ts": "2026-12-18T09:46:00Z",
+      "value": 20.0136
+    },
+    {
+      "ts": "2026-12-18T09:49:00Z",
+      "value": 23.5103
+    },
+    {
+      "ts": "2026-12-18T09:52:00Z",
+      "value": 13.3848
+    },
+    {
+      "ts": "2026-12-18T09:55:00Z",
+      "value": 16.2854
+    },
+    {
+      "ts": "2026-12-18T09:58:00Z",
+      "value": 17.4944
+    },
+    {
+      "ts": "2026-12-18T10:01:00Z",
+      "value": 23.0288
+    },
+    {
+      "ts": "2026-12-18T10:04:00Z",
+      "value": 17.947
+    },
+    {
+      "ts": "2026-12-18T10:07:00Z",
+      "value": 21.4197
+    },
+    {
+      "ts": "2026-12-18T10:10:00Z",
+      "value": 28.0599
+    },
+    {
+      "ts": "2026-12-18T10:13:00Z",
+      "value": 12.5909
+    },
+    {
+      "ts": "2026-12-18T10:16:00Z",
+      "value": 18.8448
+    },
+    {
+      "ts": "2026-12-18T10:19:00Z",
+      "value": 16.7463
+    },
+    {
+      "ts": "2026-12-18T10:22:00Z",
+      "value": 18.3217
+    },
+    {
+      "ts": "2026-12-18T10:25:00Z",
+      "value": 23.3756
+    },
+    {
+      "ts": "2026-12-18T10:28:00Z",
+      "value": 10.9674
+    },
+    {
+      "ts": "2026-12-18T10:31:00Z",
+      "value": 17.7981
+    },
+    {
+      "ts": "2026-12-18T10:34:00Z",
+      "value": 21.6547
+    },
+    {
+      "ts": "2026-12-18T10:37:00Z",
+      "value": 21.9075
+    },
+    {
+      "ts": "2026-12-18T10:40:00Z",
+      "value": 18.794
+    },
+    {
+      "ts": "2026-12-18T10:43:00Z",
+      "value": 10.5885
+    },
+    {
+      "ts": "2026-12-18T10:46:00Z",
+      "value": 23.0858
+    },
+    {
+      "ts": "2026-12-18T10:49:00Z",
+      "value": 23.0528
+    },
+    {
+      "ts": "2026-12-18T10:52:00Z",
+      "value": 21.1098
+    },
+    {
+      "ts": "2026-12-18T10:55:00Z",
+      "value": 22.0368
+    },
+    {
+      "ts": "2026-12-18T10:58:00Z",
+      "value": 23.6316
+    }
+  ],
   "audit_summary": {
     "audit_file": "scenario_4_audit.jsonl",
-    "total_entries": 20,
+    "total_entries": 21,
     "writes_performed": 0,
-    "all_read_only": true
+    "all_read_only": true,
+    "hash_chain_valid": true
   }
 }

@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 
 from pulserca.eval.generate_traces import generate_all_traces_and_packages
-from pulserca.eval.run_eval import evaluate_all
-from pulserca.ui.app import _build_lineage_dot, _read_audit_stats
+from eval.run_eval import evaluate_all
+from ui.app import _build_lineage_dot, _read_audit_stats
 
 
 def test_eval_passes_all_scenarios(tmp_path: Path) -> None:
     report_path = tmp_path / "eval_report.md"
-    rows = evaluate_all(report_path=report_path, force_offline=True)
+    rows = evaluate_all(report_path=report_path, force_offline=True, include_robustness=False)
     assert len(rows) == 6
     passed = sum(1 for r in rows if r["pass"])
     assert passed >= 5
@@ -53,4 +53,4 @@ def test_traces_and_approval_packages_generation(tmp_path: Path) -> None:
         assert all(e["writes_performed"] == 0 and e["read_only"] is True for e in entries)
         pkg = approval_dir / f"INC-S{sid}.md"
         assert pkg.exists()
-        assert "[ ] Approved" in pkg.read_text(encoding="utf-8")
+        assert "[ ] Approve" in pkg.read_text(encoding="utf-8")

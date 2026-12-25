@@ -1,0 +1,467 @@
+{
+  "incident_id": "INC-S1-202612181100",
+  "gate_state": "AWAITING_APPROVAL",
+  "gate_history": [
+    {
+      "from_state": null,
+      "to_state": "DETECTED",
+      "timestamp": "2026-12-25T10:57:07Z",
+      "actor": "pulserca.detector",
+      "note": "Incident detected in Stage A."
+    },
+    {
+      "from_state": "DETECTED",
+      "to_state": "INVESTIGATED",
+      "timestamp": "2026-12-25T10:57:08Z",
+      "actor": "pulserca.investigator",
+      "note": "mode=offline"
+    },
+    {
+      "from_state": "INVESTIGATED",
+      "to_state": "DIAGNOSED",
+      "timestamp": "2026-12-25T10:57:08Z",
+      "actor": "pulserca.diagnoser",
+      "note": "confidence=1.0"
+    },
+    {
+      "from_state": "DIAGNOSED",
+      "to_state": "RECOMMENDED",
+      "timestamp": "2026-12-25T10:57:08Z",
+      "actor": "pulserca.recommender",
+      "note": "2 ranked advisory action(s) generated."
+    },
+    {
+      "from_state": "RECOMMENDED",
+      "to_state": "AWAITING_APPROVAL",
+      "timestamp": "2026-12-25T10:57:08Z",
+      "actor": "pulserca.orchestrator",
+      "note": "Automated workflow stopped at human approval gate; 0 writes performed."
+    }
+  ],
+  "executive_summary": {
+    "what": "Upstream schema drift in source_api broke field 'customer_id' without downstream contract migration ([E2], [E3], [E14]).",
+    "where": "source_api",
+    "lineage_path": [
+      "source_api",
+      "orders_raw",
+      "ingest_orders",
+      "stg_orders"
+    ],
+    "why": "At 2026-12-18T07:57:00Z, source_api emitted a breaking schema change for 'customer_id' ([E2], [E3]); stg_orders mapped missing 'customer_id' to NULL ([E10], [E16]), causing downstream mart_revenue_daily revenue to drop ([E12], [E1]).",
+    "summary": "Upstream schema drift at source_api renamed 'customer_id', causing null_rate_customer_id to spike in stg_orders and mart_revenue_daily revenue to drop ([E10], [E14], [E16], [E2], [E3])."
+  },
+  "diagnosis": {
+    "incident_id": "INC-S1-202612181100",
+    "scenario_id": 1,
+    "summary": "Upstream schema drift at source_api renamed 'customer_id', causing null_rate_customer_id to spike in stg_orders and mart_revenue_daily revenue to drop ([E10], [E14], [E16], [E2], [E3]).",
+    "root_cause": "Upstream schema drift in source_api broke field 'customer_id' without downstream contract migration ([E2], [E3], [E14]).",
+    "category": "schema_drift",
+    "estimated_onset_ts": "2026-12-18T07:57:00Z",
+    "where_component": "source_api",
+    "lineage_path": [
+      "source_api",
+      "orders_raw",
+      "ingest_orders",
+      "stg_orders"
+    ],
+    "why": "At 2026-12-18T07:57:00Z, source_api emitted a breaking schema change for 'customer_id' ([E2], [E3]); stg_orders mapped missing 'customer_id' to NULL ([E10], [E16]), causing downstream mart_revenue_daily revenue to drop ([E12], [E1]).",
+    "causal_chain": [
+      {
+        "ts": "2026-12-18T07:57:00Z",
+        "component": "source_api",
+        "event": "Schema changed: customer_id -> cust_id",
+        "evidence_id": "E2"
+      },
+      {
+        "ts": "2026-12-18T08:01:00Z",
+        "component": "stg_orders",
+        "event": "null_rate_customer_id spiked to ~99%",
+        "evidence_id": "E10"
+      },
+      {
+        "ts": "2026-12-18T11:00:00Z",
+        "component": "mart_revenue_daily",
+        "event": "Revenue dropped due to NULL join keys",
+        "evidence_id": "E12"
+      }
+    ],
+    "blast_radius": [
+      "orders_raw",
+      "ingest_orders",
+      "stg_orders",
+      "transform_orders",
+      "fct_orders",
+      "build_revenue_mart",
+      "mart_revenue_daily"
+    ],
+    "confidence": 1.0,
+    "confidence_label": "High",
+    "confidence_rationale": "Rubric=1.00 (sources=0.35 [3 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High).",
+    "rubric_breakdown": {
+      "independent_sources_score": 0.35,
+      "temporal_alignment_score": 0.25,
+      "alternatives_refuted_score": 0.2,
+      "mechanism_explained_score": 0.2,
+      "contradiction_penalty": 0.0,
+      "single_source_penalty": 0.0,
+      "competing_hypotheses_penalty": 0.0,
+      "raw_rubric_score": 1.0,
+      "llm_confidence": null,
+      "capped_by_unrefuted_alternative": false,
+      "final_confidence": 1.0,
+      "rationale": "Rubric=1.00 (sources=0.35 [3 modalities], temporal=0.25, refuted=0.20 [4/4], mechanism=0.20; penalties: contradictions=-0.00, single_source=-0.00, competing_unrefuted=-0.00) -> 1.00 (High)."
+    },
+    "evidence": [
+      {
+        "evidence_id": "E10",
+        "source": "baseline_comparison:stg_orders.null_rate_customer_id",
+        "finding": "stg_orders.null_rate_customer_id over last 180m: current_mean=0.972 vs baseline_median=0.004 (z=816.14, +24532.1%).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E14",
+        "source": "logs:source_api",
+        "finding": "Found 5 log entries for component='source_api' (query='', level=ANY).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E16",
+        "source": "logs:stg_orders",
+        "finding": "Found 5 log entries for component='stg_orders' (query='', level=ANY).",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E2",
+        "source": "change_events:all",
+        "finding": "Found 3 change_events in [2026-12-17T08:01:00Z, 2026-12-18T11:00:00Z].",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E3",
+        "source": "schema_history:*",
+        "finding": "Found 2 schema_history events for table='*' in [2026-12-17T08:01:00Z, 2026-12-18T11:00:00Z].",
+        "relation": "supports"
+      },
+      {
+        "evidence_id": "E1",
+        "source": "lineage:stg_orders",
+        "finding": "Lineage for stg_orders (both, depth=7): upstream=['ingest_orders', 'orders_raw', 'warehouse', 'source_api'], downstream=['transform_orders', 'fct_orders', 'build_revenue_mart', 'mart_revenue_daily'].",
+        "relation": "context"
+      },
+      {
+        "evidence_id": "E7",
+        "source": "baseline_comparison:sync_inventory.job_duration_sec",
+        "finding": "sync_inventory.job_duration_sec over last 180m: current_mean=33.2451 vs baseline_median=33.3264 (z=-0.04, -0.4%).",
+        "relation": "context"
+      }
+    ],
+    "hypotheses_ruled_out": [
+      {
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "reason": "fct_orders.duplicate_rate=0.002 (z=-0.04), max_tx_ratio=1.00, deploys=0, configs=0",
+        "evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      },
+      {
+        "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "category": "kafka_skew",
+        "reason": "top_partition=orders_raw_p1 avg_lag=16.5, skew_ratio=1.1x, max_freshness=40.4s",
+        "evidence_ids": [
+          "E13",
+          "E8"
+        ]
+      },
+      {
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "reason": "source_api.row_count pct_change=-4.6% (z=-0.43), job_failures=0",
+        "evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "reason": "warehouse_cpu=44.5% (z=-0.22), queue_depth=2.3, sibling_dur_z=-0.04",
+        "evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "ranked_hypotheses": [
+      {
+        "rank": 1,
+        "hypothesis": "Upstream payload schema drift broke column mapping (e.g., customer_id -> cust_id) in stg_orders.",
+        "category": "schema_drift",
+        "target_component": "source_api",
+        "status": "supported",
+        "score": 1.0,
+        "supporting_evidence_ids": [
+          "E10",
+          "E14",
+          "E16",
+          "E2",
+          "E3"
+        ],
+        "contradicting_evidence_ids": []
+      },
+      {
+        "rank": 2,
+        "hypothesis": "External upstream source_api outage/supply drop reduced row volume with no internal job errors.",
+        "category": "upstream_data",
+        "target_component": "source_api",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E9"
+        ]
+      },
+      {
+        "rank": 3,
+        "hypothesis": "Kafka hot-partition skew or consumer lag on orders_raw delayed ingestion and breached freshness.",
+        "category": "kafka_skew",
+        "target_component": "orders_raw",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E13",
+          "E8"
+        ]
+      },
+      {
+        "rank": 4,
+        "hypothesis": "Recent deploy or config change in transform_orders introduced join fan-out or processing regression.",
+        "category": "code_deploy_config",
+        "target_component": "transform_orders",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E11",
+          "E2",
+          "E4"
+        ]
+      },
+      {
+        "rank": 5,
+        "hypothesis": "Shared warehouse compute saturation (CPU/queue depth) slowed jobs across unrelated pipelines.",
+        "category": "infra_resource",
+        "target_component": "warehouse",
+        "status": "refuted",
+        "score": 0.0,
+        "supporting_evidence_ids": [],
+        "contradicting_evidence_ids": [
+          "E5",
+          "E6",
+          "E7"
+        ]
+      }
+    ],
+    "unknowns": [],
+    "recommended_actions": [
+      "Update ingest_orders / stg_orders schema mapping to coalesce 'cust_id' and 'customer_id'.",
+      "Add schema contract validation gate on orders_raw before stg_orders load.",
+      "Backfill affected stg_orders, fct_orders, and mart_revenue_daily partitions once mapping is fixed."
+    ],
+    "mode": "offline",
+    "total_tool_calls": 20,
+    "llm_tokens_in": 0,
+    "llm_tokens_out": 0,
+    "llm_cost_usd": 0.0,
+    "llm_runtime_sec": 0.569,
+    "fallback_reason": null,
+    "security_findings": [],
+    "generated_at": "2026-12-25T10:57:08Z"
+  },
+  "remediation_plan": {
+    "incident_id": "INC-S1-202612181100",
+    "diagnosis_ref": {
+      "root_cause": "Upstream schema drift in source_api broke field 'customer_id' without downstream contract migration ([E2], [E3], [E14]).",
+      "category": "schema_drift",
+      "where_component": "source_api",
+      "confidence": 1.0,
+      "confidence_label": "High"
+    },
+    "actions": [
+      {
+        "id": "ACT-001",
+        "rank": 1,
+        "title": "Restore / remap drifted column (null_rate_customer_id) in ingest_orders / stg_orders",
+        "description": "Update stg_orders field extraction to remap the renamed upstream key back onto the expected column (null_rate_customer_id) so customer/order joins succeed (E10, E14, E16, E2, E3).",
+        "type": "restore_or_remap_schema",
+        "risk_level": "Low",
+        "risk_rationale": "Backward-compatible COALESCE mapping preserves both old and new payloads.",
+        "impact": {
+          "affected_assets": [
+            "ingest_orders",
+            "stg_orders"
+          ],
+          "downstream_blast_radius": [
+            "orders_raw",
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Restores downstream mart completeness in mart_revenue_daily.",
+          "estimated_downtime": "None (streaming/batch compatible coalesce)"
+        },
+        "preconditions": [
+          {
+            "name": "schema_drift_confirmed",
+            "description": "Confirm schema_history change aligns with staging null_rate spike.",
+            "status": "pass",
+            "verification_detail": "schema_history_events=2, stg_orders.null_rate_customer_id=0.972.",
+            "evidence_ids": [
+              "E3",
+              "E10"
+            ]
+          },
+          {
+            "name": "raw_topic_retention_available",
+            "description": "Verify orders_raw telemetry continuity over the incident window.",
+            "status": "pass",
+            "verification_detail": "7-day telemetry and orders_raw metrics verified continuously present.",
+            "evidence_ids": [
+              "E10"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "null_rate_customer_id",
+          "component": "stg_orders",
+          "baseline_value": 0.004,
+          "success_threshold": "Verify stg_orders.null_rate_customer_id drops below 0.02 (baseline=0.0040) and mart_revenue_daily recovers to >= 85% of baseline.",
+          "observation_window": "30m",
+          "verifier_role": "data-ingestion-team"
+        },
+        "rollback_plan": {
+          "steps": [
+            "Revert staging SQL mapping commit if coalesce precedence corrupts non-null customer keys.",
+            "Restore pre-backfill mart_revenue_daily partition snapshot."
+          ],
+          "trigger_conditions": [
+            "stg_orders.null_rate_customer_id worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "data-ingestion-team",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "30-45m",
+        "suggested_owner": "data-ingestion-team",
+        "supporting_evidence_ids": [
+          "E10",
+          "E14",
+          "E16",
+          "E2",
+          "E3"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "ACT-002",
+        "rank": 2,
+        "title": "Backfill stg_orders, fct_orders, and mart_revenue_daily for impacted window",
+        "description": "Reprocess events from 2026-12-18T07:57:00Z onward after schema remap is deployed to recover dropped mart_revenue_daily rows (E10, E14, E16, E2, E3).",
+        "type": "deduplicate_and_backfill_downstream",
+        "risk_level": "Medium",
+        "risk_rationale": "Temporary warehouse compute spike during 3h partition replay.",
+        "impact": {
+          "affected_assets": [
+            "stg_orders",
+            "fct_orders",
+            "mart_revenue_daily"
+          ],
+          "downstream_blast_radius": [
+            "orders_raw",
+            "ingest_orders",
+            "stg_orders",
+            "transform_orders",
+            "fct_orders",
+            "build_revenue_mart",
+            "mart_revenue_daily"
+          ],
+          "expected_business_effect": "Eliminates the ~88% revenue reporting drop across impacted hours.",
+          "estimated_downtime": "None (atomic partition swap)"
+        },
+        "preconditions": [
+          {
+            "name": "upstream_source_clean",
+            "description": "Confirm stg_orders null_rate_customer_id is nominal prior to downstream deduplication.",
+            "status": "fail",
+            "verification_detail": "stg_orders.null_rate_customer_id=0.972 (baseline=0.004).",
+            "evidence_ids": [
+              "E10"
+            ]
+          },
+          {
+            "name": "root_cause_fix_ready",
+            "description": "Requires Rank 1 rollback/fix approval before downstream backfill runs.",
+            "status": "unknown",
+            "verification_detail": "Pending human approval of Rank 1 corrective action.",
+            "evidence_ids": [
+              "E2"
+            ]
+          }
+        ],
+        "validation_approach": {
+          "metric": "revenue_usd",
+          "component": "mart_revenue_daily",
+          "baseline_value": 62800.9693,
+          "success_threshold": "Verify mart_revenue_daily.revenue_usd returns within 10% of baseline (62800.9693) and fct_orders.duplicate_rate < 0.01.",
+          "observation_window": "30m",
+          "verifier_role": "data-platform-oncall"
+        },
+        "rollback_plan": {
+          "steps": [
+            "Restore pre-backfill snapshot of fct_orders and mart_revenue_daily partitions."
+          ],
+          "trigger_conditions": [
+            "mart_revenue_daily.revenue_usd worsens by >20% or job_failure >= 1 within 15m of change."
+          ],
+          "decision_maker": "data-platform-oncall",
+          "max_time_to_rollback": "15m"
+        },
+        "estimated_effort": "30-60m",
+        "suggested_owner": "data-platform-oncall",
+        "supporting_evidence_ids": [
+          "E10",
+          "E14",
+          "E16",
+          "E2",
+          "E3"
+        ],
+        "confidence": 0.94
+      }
+    ],
+    "no_corrective_action_reason": null,
+    "generated_at": "2026-12-25T10:57:08Z"
+  },
+  "audit_summary": {
+    "mode": "offline",
+    "total_tool_calls": 21,
+    "writes_performed": 0,
+    "db_sha256_before": "ff928d96f98e96a11034b4c5c0a9d0784f0cb9c6a06b388e8387d9c1b33ca710",
+    "db_sha256_after": "ff928d96f98e96a11034b4c5c0a9d0784f0cb9c6a06b388e8387d9c1b33ca710",
+    "checksum_unchanged": true
+  },
+  "approval_block": {
+    "options": [
+      "Approve",
+      "Reject",
+      "Request more investigation"
+    ],
+    "approver": null,
+    "timestamp": null,
+    "comment": null
+  }
+}

@@ -4,9 +4,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
-data/*.db
-data/logs/
-audit/*.jsonl
-.DS_Store
-
 data/
+audit/*.jsonl
+approvals/*.json
+handoff/*.md
+.DS_Store

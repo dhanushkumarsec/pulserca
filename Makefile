@@ -22,7 +22,7 @@ test:
 	$(VENV_PY) -m pytest -v
 
 eval:
-	$(VENV_PY) -m pulserca.eval.run_eval
+	$(VENV_PY) eval/run_eval.py
 
 traces:
 	$(VENV_PY) -m pulserca.eval.generate_traces
@@ -31,4 +31,4 @@ demo:
 	$(VENV_PY) -m streamlit run ui/app.py
 
 clean:
-	rm -rf data/*.db data/logs/*.jsonl data/scenarios reports/*.md reports/*.json audit/*.jsonl
+	rm -rf data/*.db data/logs/*.jsonl data/scenarios reports/*.md reports/*.json audit/*.jsonl approvals/*.json handoff/*.md

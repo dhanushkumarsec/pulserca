@@ -113,6 +113,23 @@ class ReadOnlyGateway:
         self._evidence_seq += 1
         return f"E{self._evidence_seq}"
 
+    def _last_audit_hash(self) -> str:
+        if not self.audit_path.exists():
+            return "GENESIS"
+        last_line = ""
+        with self.audit_path.open("r", encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if s:
+                    last_line = s
+        if not last_line:
+            return "GENESIS"
+        try:
+            rec = json.loads(last_line)
+            return str(rec.get("entry_hash") or "GENESIS")
+        except json.JSONDecodeError:
+            return "GENESIS"
+
     def _append_audit(
         self,
         tool: str,
@@ -125,7 +142,8 @@ class ReadOnlyGateway:
         self.audit_path.parent.mkdir(parents=True, exist_ok=True)
         serialized = json.dumps(result_obj, sort_keys=True, default=str)
         result_hash = hashlib.sha256(serialized.encode("utf-8")).hexdigest()[:16]
-        entry = {
+        prev_hash = self._last_audit_hash()
+        entry: dict[str, Any] = {
             "timestamp": _utc_now_iso(),
             "tool": tool,
             "args": args,
@@ -135,7 +153,10 @@ class ReadOnlyGateway:
             "status": status,
             "read_only": True,
             "writes_performed": 0,
+            "prev_hash": prev_hash,
         }
+        canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"))
+        entry["entry_hash"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
         with self.audit_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry) + "\n")
         return result_hash
